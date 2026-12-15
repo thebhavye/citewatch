@@ -612,7 +612,7 @@ $("#checkbtn").onclick = async () => {
     const why = (f, x) => { const m = /from (\S+) to (\S+)$/.exec(x.quoted_was || "");
       if (x.status === "outdated" && m) return `${when(f)} For that date, article ${esc(f.article)} sets ${esc(x.in_force)}. ${esc(x.quoted)} is the earlier value.`;
       if (x.status === "premature" && m) return `${when(f)} For that date, article ${esc(f.article)} sets ${esc(x.in_force)}. ${esc(x.quoted)} only applies from ${fmt(m[1])}.`;
-      return /ever stated/.test(x.diagnosis || "") ? `This figure appears in no version of article ${esc(f.article)}. Check it against the article.` : esc((x.diagnosis || x.correction || "").replace(/\d{4}-\d{2}-\d{2}/g, fmt)); };
+      return /ever stated/.test(x.diagnosis || "") ? `This figure appears in no version of article ${esc(f.article)}.${x.closest ? ` The closest passage on ${fmt(f.governing_date)} gives <b>${esc(x.closest.value)}</b>: “${esc(x.closest.quote.replace(/\s*[;.]\s*$/, ""))}”.` : (x.article_states || []).length ? ` On ${fmt(f.governing_date)} the article states ${x.article_states.slice(0, 4).map(v => `<b>${esc(v)}</b>`).join(", ")}${x.article_states.length > 4 ? " and others" : ""}.` : " Check it against the article."}` : esc((x.diagnosis || x.correction || "").replace(/\d{4}-\d{2}-\d{2}/g, fmt)); };
     const item = (f, head, body) => `<div class="todo"><div class="todo-h">${head}</div><p>${body.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")}</p><div class="todo-f">${link(f)}${how(f)}</div></div>`;
     const problems = [], fine = [];
     for (const f of r.findings) {
@@ -706,7 +706,7 @@ $("#artbtn").onclick = async () => {
       const cur = v.version_id && v.version_id === r.in_force;
       return `<div title="${esc(v.version_id || "not in force")} ${esc(v.from)} → ${esc(v.to)}" style="flex:${Math.max(b - a, 1) / span};background:${!v.version_id ? "var(--track)" : cur ? "var(--accent)" : "var(--accent-mid)"}"></div>`; }).join("");
     const rows = vs.slice().reverse().map(v => `<tr class="${v.version_id === r.in_force ? "cur" : ""}"><td class="mono">${v.version_id ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.version_id)}</a>` : "not in force"}</td>
-      <td>${esc(v.from)}</td><td>${v.to.startsWith("2999") ? "today" : esc(v.to)}</td><td>${v.case_law || ""}</td></tr>`).join("");
+      <td>${fmt(v.from)}</td><td>${v.to.startsWith("2999") ? (v.from > TODAY ? "no end date yet" : "still in force") : fmt(v.to)}</td><td>${v.case_law || ""}</td></tr>`).join("");
     const params = Object.values(r.parameters).map(p => `<div class="fig ok"><b>${esc(p.label)}</b>: <b>${esc(p.in_force)}</b> since ${esc(p.since)}
         <div class="via">history: ${p.history.map(h => `${esc(h.display)} (${esc(h.from)}${h.to ? " → " + esc(h.to) : " →"})`).join(" · ")}</div>
         ${p.evidence ? `<blockquote>“${esc(p.evidence.quote)}”</blockquote>` : ""}</div>`).join("") || `<p class="via">No figure extracted for this article on ${esc(r.date)}.</p>`;

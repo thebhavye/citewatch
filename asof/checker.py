@@ -51,6 +51,15 @@ def figures_in(text: str) -> list[tuple[float, str, str]]:
     return [(*norm_figure(m["num"], m["unit"]), m.group(0)) for m in FIGURE.finditer(text)]
 
 
+_COMMON = {"articl", "année", "années", "limite", "limité", "montan", "applic", "imposi", "impôts", "généra", "prévoi", "fixé",
+           "lorsqu", "mentio", "condit", "présen"}
+
+
+def _subject(text: str) -> set[str]:
+    """The words that say what a passage is about, cut to six letters so singular and plural meet."""
+    return {w[:6] for w in re.findall(r"[a-zà-öø-ÿœ]{5,}", text.lower())} - _COMMON
+
+
 def paragraph(doc: str, pos: int) -> tuple[int, int]:
     """The bounds of the paragraph (blank-line separated) that holds pos."""
     start = doc.rfind("\n\n", 0, pos)
@@ -207,6 +216,20 @@ class Checker:
             items.append(item)
         return items
 
+    async def article_states(self, g, cid: str, date: str, kind: str, para: str) -> dict:
+        """What the article does state on date in the unit of a figure it never held. When one passage shares more
+        subject words with the paragraph than any other, that passage is returned as `closest`; it is a passage to
+        read, not a correction. Otherwise only the values are returned."""
+        same = [p for p in (await self.params_at(g, cid, date)).values() if p["unit"] == kind]
+        about, scored = _subject(para), []
+        for p in same:
+            q = await self.quote(g, p["relation"])
+            scored.append((len(about & _subject(q["quote"])) if q else 0, p["display"], q["quote"] if q else None))
+        scored.sort(key=lambda s: -s[0])
+        clear = scored and scored[0][0] >= 2 and (len(scored) == 1 or scored[0][0] > scored[1][0])
+        return {"article_states": list(dict.fromkeys(s[1] for s in scored)),
+                "closest": {"value": scored[0][1], "quote": scored[0][2]} if clear else None}
+
     # --- governing date -----------------------------------------------------------------------------
     @staticmethod
     def income_tax(article: str | None) -> bool:
@@ -292,6 +315,7 @@ class Checker:
                     item["found_in_versions"] = [{"version_id": w.version_id, "from": w.start, "to": w.end}
                                                  for w in holders]
                     item["diagnosis"] = self._diagnose(holders, v, date)
+                    item.update(await self.article_states(g, cid, date, kind, doc[ps:pe]))
                     item["diff"] = self._diff(holders, v, val, kind)
                     f.path.append(f"“{item['quoted']}” not in {v.version_id}; " + item["diagnosis"])
             findings.append(f)
