@@ -110,7 +110,7 @@ class AsOf:
                 "citations": {"unknown": cc.unknown, "uncited": cc.uncited,
                               "unsupported": [{"sentence": u.sentence, "missing": u.missing} for u in cc.unsupported]}}
 
-    def ask(self, question: str, when: str | None = None) -> dict:
+    def ask(self, question: str, when: str | None = None, write: bool = True) -> dict:
         t0 = time.perf_counter()
         stated = parse_question_date(question) or written_date(question)
         when, why = ((stated, "stated in the question") if stated else (when, "chosen by the user") if when else
@@ -118,6 +118,8 @@ class AsOf:
         sources, path = self.sources(question, when)
         t1 = time.perf_counter()
         try:
+            if not write:
+                raise RuntimeError("the hourly limit of written answers is reached")
             gen = self.generate(question, when, sources)
         except Exception as exc:  # noqa: BLE001  quota, network: the law read from the graph is still the answer's base
             print(f"no written answer: {str(exc)[:160]}", flush=True)

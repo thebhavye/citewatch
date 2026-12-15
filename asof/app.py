@@ -30,6 +30,8 @@ from wording import is_english
 app = FastAPI(title="Citewatch")
 STATIC = Path(__file__).parent / "static"
 app.mount("/samples", StaticFiles(directory=STATIC / "samples"), name="samples")
+ASKS_PER_HOUR = int(os.environ.get("CITEWATCH_ASKS_PER_HOUR", "200"))  # past it, the page shows the law without a written answer
+asked: list[float] = []
 engine: AsOf | None = None
 library: Library | None = None
 
@@ -99,7 +101,11 @@ def index(cw: str | None = Cookie(default=None)):
 def ask(req: Ask):
     if not req.question.strip():
         raise HTTPException(400, "empty question")
-    return get().ask(req.question.strip(), req.date or None)
+    now = time.time()
+    asked[:] = [t for t in asked if now - t < 3600]
+    if write := len(asked) < ASKS_PER_HOUR:
+        asked.append(now)
+    return get().ask(req.question.strip(), req.date or None, write)
 
 
 @app.post("/api/check")
