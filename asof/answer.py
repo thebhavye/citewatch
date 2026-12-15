@@ -25,9 +25,10 @@ from datetime import date as _date
 
 from selfgraph import check_citations
 
-from checker import Checker
+from checker import Checker, written_date
 from common import GEN_MODEL, GEN_PRICE, gclient, load_corpus, parse_question_date, query_window, _retry
 from graph_retriever import GraphRetriever
+from wording import is_english
 
 LEGIFRANCE = "https://www.legifrance.gouv.fr/codes/article_lc/{}"
 PER_SOURCE = 6000
@@ -37,6 +38,10 @@ SYSTEM = ("Tu es un assistant de recherche fiscale pour des professionnels. Tu r
           "Chaque phrase de ta réponse se termine par la ou les sources qui la fondent, sous la forme [n]. "
           "Cite l'article (« article 156 du CGI ») et la valeur chiffrée exacte telle qu'elle figure dans la source. "
           "Si les sources ne permettent pas de répondre, dis-le sans inventer.")
+
+
+ENGLISH = (" La question est en anglais : réponds en anglais. Écris les montants comme €1,791 et les taux comme 26.5%, et "
+           "cite les articles sous la forme « article 197 of the French Tax Code ».")
 
 
 class AsOf:
@@ -73,10 +78,10 @@ class AsOf:
         def call():
             t0 = time.perf_counter()
             out = gclient().models.generate_content(model=GEN_MODEL, contents=prompt, config=types.GenerateContentConfig(
-                system_instruction=SYSTEM, temperature=0.0))
+                system_instruction=SYSTEM + (ENGLISH if is_english(question) else ""), temperature=0.0))
             t["s"] = time.perf_counter() - t0
             return out
-        r = _retry(call)
+        r = _retry(call, tries=1)  # a reader is waiting: without the model the app shows the law itself
         u = r.usage_metadata
         tin, tout = u.prompt_token_count or 0, u.candidates_token_count or 0
         return {"text": (r.text or "").strip(), "in_tokens": tin, "out_tokens": tout,
@@ -97,6 +102,8 @@ class AsOf:
         evidence = [{"n": s["n"], "kind": "passage", "id": s["version_id"], "text": self.text.get(s["version_id"], "")}
                     for s in sources]
         cc = check_citations(answer, evidence)
+        if is_english(answer):  # its words are a translation of the sources; its figures and its markers are still checked
+            cc.unsupported = []
         bad = [x for x in figures if x["status"] in ("outdated", "premature", "not_in_force_text")]
         return {"verdict": "verified" if figures and not bad else "check" if bad else "no_figure",
                 "figures": figures, "articles": articles, "sources_cited": sorted(cited_nums),
@@ -105,17 +112,21 @@ class AsOf:
 
     def ask(self, question: str, when: str | None = None) -> dict:
         t0 = time.perf_counter()
-        stated = parse_question_date(question)
+        stated = parse_question_date(question) or written_date(question)
         when, why = ((stated, "stated in the question") if stated else (when, "chosen by the user") if when else
                      (_date.today().isoformat(), "no date given: today"))
         sources, path = self.sources(question, when)
         t1 = time.perf_counter()
-        gen = self.generate(question, when, sources)
+        try:
+            gen = self.generate(question, when, sources)
+        except Exception as exc:  # noqa: BLE001  quota, network: the law read from the graph is still the answer's base
+            print(f"no written answer: {str(exc)[:160]}", flush=True)
+            gen = {"text": "", "in_tokens": 0, "out_tokens": 0, "cost_usd": 0.0}
         t2 = time.perf_counter()
         check = self.verify(gen["text"], when, sources)
         t3 = time.perf_counter()
         for s in sources:
-            s.pop("text")
+            s["excerpt"] = query_window(s.pop("text"), question, 900)
         return {"question": question, "date": when, "date_source": why, "answer": gen["text"], "sources": sources,
                 "verification": check, "path": path,
                 "cost_usd": round(gen["cost_usd"], 6), "tokens": {"in": gen["in_tokens"], "out": gen["out_tokens"]},

@@ -71,7 +71,7 @@
   .card h2 { font-size: 17.2px; color: var(--ink); margin: 0 0 12px; font-weight: 600; }
   .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-  .answer { font-size: 16.5px; white-space: pre-wrap; }
+  .answer { font: 400 24px/1.6 var(--serif); white-space: pre-wrap; } .ans-sub { margin: 18px 0 0; } .good { color: var(--ok); font-weight: 500; } .ans-sub .bad { color: var(--bad); font-weight: 500; }
   .cite { display: inline-block; background: var(--chip); color: var(--accent); border-radius: 4px; padding: 0 5px; font-size: 14.4px; font-weight: 600; cursor: pointer; }
   .meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 14.9px; margin-top: 10px; align-items: center; }
   .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 14.4px; font-weight: 600; white-space: nowrap; }
@@ -265,6 +265,7 @@
   .todo-h del.q { color: var(--bad); text-decoration: none; }
   .todo-h i { font: 400 24px/1 var(--sans); color: var(--muted); }
   .todo-h ins { color: var(--ok); text-decoration: none; }
+  .todo-h .since { color: var(--warn); } .later-h { font: 600 20px/1.3 var(--sans); margin: 34px 0 14px; }
   .todo p { font-size: 18px; margin: 8px 0 10px; max-width: 65ch; }
   .todo-f { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; }
   .how summary, .more summary { cursor: pointer; color: var(--muted); }
@@ -277,6 +278,80 @@
   .more ul { margin: 12px 0 0; padding-left: 20px; } .more .row { margin-top: 14px; }
   #checkout > .spin, #checkout > .empty, #checkout > .err { text-align: center; }
   @media (max-width: 600px) { .res-top { flex-direction: column; } .page { padding: 20px; } }
+
+  .sub { display: flex; justify-content: center; gap: 28px; margin: -24px 0 34px; } .sub button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 0; font: inherit; color: var(--muted); cursor: pointer; } .sub .on { color: var(--ink); border-color: var(--accent); }
+  .sh { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; border-top: 1px solid var(--line); } .sh a { font-size: 16px; }
+  .sh button { background: none; border: 0; padding: 18px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; } .sh b { display: block; font-weight: 500; font-size: 19px; } .sh span { color: var(--muted); font-size: 17px; } .sh button:hover b { color: var(--accent); }
+  .one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; } .one textarea { min-height: 0; font: 400 19px/1.55 var(--serif); padding: 14px 16px; border-radius: 10px; resize: none; }
+  .onec { padding: 20px 0 6px; } .onec h3 { font: 400 28px/1.25 var(--serif); margin: 0 0 6px; } .onec h3 i { color: var(--muted); font: 400 20px/1 var(--sans); } .onec p { margin: 0; max-width: 70ch; } .onec .trail { max-width: 620px; } .since { color: var(--warn); }
+  .cd .plain-w { color: var(--ink); font-weight: 500; margin-bottom: 8px; } .l-t em { font-style: normal; color: var(--accent); }
+  .pg .m.later ins, .pg .m.later[data-done="no"] ins { display: none; } .pg .m.later del { text-decoration: none; background: none; color: inherit; padding: 0; } .pg .m.later[data-done="yes"] { border-color: transparent; } .pg .m.later[data-done="yes"] ins { display: inline; } .pg .m.later[data-done="yes"] del { display: none; }
+  @media (max-width: 700px) { .one { grid-template-columns: 1fr; } }
+  .hero-line2 { font: 400 clamp(38px, 4.6vw, 68px)/1.12 var(--serif); letter-spacing: -.015em; margin: 0 0 24px; }
+  .steps4 { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 72px; } .steps4 > li { counter-increment: s; }
+  .steps4 > li > b { font: 600 18px/1.4 var(--sans); } .steps4 > li > b::before { content: counter(s) ". "; color: var(--accent); } .steps4 > li > span { color: var(--muted); font-size: 17px; }
+  .pg-line { font: 400 24px/1.45 var(--serif); margin: 12px 0; } .pg-line .bad { color: var(--bad); } .steps4 .trail { margin: 24px 0 18px; } .trail.big li { font-size: 19px; }
+  @media (max-width: 820px) { .steps4 { grid-template-columns: minmax(0, 1fr); } }
+  /* the review: the memo, and what it needs beside it */
+  .drop { padding: 54px 24px !important; } .drop b { display: block; font: 400 26px/1.3 var(--serif); color: var(--ink); } .drop span { display: block; margin-top: 6px; }
+  .try { text-align: center; margin: 22px 0 0; color: var(--muted); } .paste { margin-top: 40px; }
+  .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .rv { max-width: 1240px; margin: 0 auto; padding: 40px 0 80px; }
+  .rv-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 32px; flex-wrap: wrap; margin-bottom: 28px; }
+  .rv-top h1 { font: 400 34px/1.2 var(--serif); margin: 0 0 8px; } .rv-counts { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 26px; color: var(--muted); font-size: 17px; }
+  .rv-counts b { font-size: 22px; font-weight: 600; } .rv-counts .bad { color: var(--bad); } .rv-counts .warn { color: var(--warn); }
+  .rv-main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 36px; align-items: start; position: relative; }
+  .pg { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 64px 68px; font: 400 18px/1.75 var(--serif); }
+  .pg h2 { font: 700 25px/1.3 var(--serif); margin: 28px 0 18px; } .pg p { margin: 0 0 18px; } .pg p:first-child { font-size: 16px; color: var(--muted); } .pg sup { font: 500 12px/1 var(--sans); color: var(--muted); }
+  .pg-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); } .pg-row b { font-weight: 700; } .pg-row + p { margin-top: 22px; }
+  .pg-notes { border-top: 1px solid var(--line2); margin: 36px 0 0; padding: 14px 0 0 20px; font-size: 15px; color: var(--muted); }
+  .pg .g { border-bottom: 2px solid var(--ok); }
+  .pg .m { font: inherit; color: inherit; background: none; border: 0; padding: 0 2px; border-radius: 3px; cursor: pointer; text-align: left; }
+  .pg .m.ask { background: var(--warn-bg); border-bottom: 2px solid var(--warn); } .pg .m.later { border-bottom: 2px dashed var(--warn); }
+  .pg .m.on-it { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pg .m.fix[data-done="yes"] del { display: none; } .pg .m.fix[data-done="no"] ins { display: none; } .pg .m.fix[data-done="no"] del { text-decoration: none; background: none; color: inherit; }
+  .pg .m.ask[data-done="no"], .pg .m.later[data-done="no"] { background: none; border-color: transparent; }
+  .pg.reading { opacity: .75; }
+  .rv-cards { position: relative; }
+  .cd { position: absolute; left: 0; right: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; transition: border-color .15s, top .2s; }
+  .cd.on-it { border-color: var(--accent); }
+  .cd-l { font-size: 15px; font-weight: 600; color: var(--warn); } .cd.fix .cd-l { color: var(--bad); }
+  .cd h3 { font: 400 28px/1.25 var(--serif); margin: 4px 0 8px; } .cd h3 i { font: 400 20px/1 var(--sans); color: var(--muted); } .cd .since { color: var(--warn); }
+  .cd p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink2); }
+  .trail { list-style: none; display: flex; gap: 0; margin: 16px 0 0; padding: 0; } .trail li { flex: 1; border-top: 2px solid var(--line2); padding: 8px 8px 0 0; font-size: 15px; position: relative; }
+  .trail li::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
+  .trail b { display: block; font-weight: 500; } .trail span { color: var(--muted); font-size: 14px; }
+  .trail .on b { color: var(--ok); font-weight: 700; } .trail .on::before { background: var(--ok); } .trail .was b { color: var(--bad); } .trail .was::before { background: var(--bad); }
+  .law { margin-top: 14px; font-size: 16px; } .law summary { cursor: pointer; color: var(--accent); } .law blockquote { font: 400 16px/1.6 var(--serif); }
+  .law cite { display: block; font: 400 14px/1.5 var(--sans); color: var(--muted); margin-top: 6px; }
+  .law mark { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+  .cd-f { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 16px; } .cd-f a { margin-left: auto; }
+  .cd-f button { font: inherit; font-weight: 500; border: 1px solid var(--line2); background: none; color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; } .cd-f button:hover { border-color: var(--accent); }
+  .cd-f .sel[data-v="yes"] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); } .cd-f .sel[data-v="no"] { background: var(--mute-bg); color: var(--muted); }
+  .rv-end { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 32px; max-width: 760px; } .rv-end h2 { font: 400 30px/1.25 var(--serif); margin: 0 0 10px; } .rv-end p { font-size: 18px; margin: 0 0 14px; } .rv-end input { width: 220px; }
+  @media (max-width: 1080px) { .rv-main { grid-template-columns: minmax(0, 1fr); } .cd { position: static; margin-bottom: 16px; } .pg { padding: 32px 26px; } }
+
+  /* library and letters: one column, one line per document */
+  .result.wide { max-width: 1040px; }
+  #refsel { border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; background: var(--bg); padding: 2px 4px; color: var(--ink); font-weight: 500; cursor: pointer; }
+  #search { width: 100%; padding: 13px 16px; border-radius: 10px; }
+  .l-h { font: 600 18px/1.3 var(--sans); margin: 44px 0 10px; } .l-h span { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .l-row, .let summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) 14px; gap: 6px 24px; align-items: center; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; padding: 18px 0; cursor: pointer; list-style: none; }
+  .let summary::-webkit-details-marker { display: none; }
+  .l-t b { display: block; font-weight: 500; font-size: 18px; } .l-t span { color: var(--muted); font-size: 16px; }
+  .l-i { font-size: 17px; color: var(--muted); text-align: right; } .l-i.bad { color: var(--bad); } .l-i.warn { color: var(--warn); } .l-i span { display: block; color: var(--muted); font-size: 15px; }
+  .l-row > i, .let summary > i { font-style: normal; font-size: 24px; color: var(--muted); transition: transform .15s; } .let[open] summary > i { transform: rotate(90deg); }
+  .l-row:hover b, .let summary:hover b, .l-row:hover > i { color: var(--accent); }
+  .l-row:focus-visible, .let summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fut { border-top: 1px solid var(--line); margin: 0; padding: 18px 0; font-size: 17px; } .lib-foot { margin: 36px 0 0; font-size: 16px; }
+  .src { font-size: 17px; padding: 14px 0; } .src .via { margin-left: 8px; font-size: 16px; }
+  a[role="button"] { cursor: pointer; text-decoration: underline; }
+  .back { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; margin: -16px 0 20px; }
+  .annot .w { background: var(--warn-bg); border-bottom: 2px solid var(--warn); }
+  .plain { margin: 12px 0 0; padding-left: 20px; font-size: 16px; }
+  .let textarea.lt { font: 400 18px/1.65 var(--serif); margin: 4px 0 0; width: 100%; resize: none; overflow: hidden; }
+  .later-h { margin-top: 10px; } .todo + .later-h { margin-top: 34px; }
+  @media (max-width: 700px) { .l-row, .let summary { grid-template-columns: minmax(0, 1fr) 14px; } .l-i { grid-row: 2; text-align: left; } }
 
   /* the library through time */
   .tm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; }
@@ -301,6 +376,25 @@
   .tm-row.none i { background: none; border: 1.5px solid var(--muted); }
   .tm-note { min-height: 1.6em; color: var(--muted); margin: 14px 0 0; }
   @media (max-width: 700px) { .tm-row { grid-template-columns: 14px 1fr; } .tm-row span { grid-column: 2; } .tm-scale { margin-left: 0; } }
+
+  /* many files at once */
+  .batch { margin: 8px 0 28px; } .b-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 110px; gap: 20px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); min-height: 68px; font-size: 17px; }
+  .b-name { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; } .b-name:hover { color: var(--accent); text-decoration: underline; }
+  .b-row span { color: var(--muted); } .b-row .bad { color: var(--bad); font-weight: 600; } .b-row .warn { color: var(--warn); font-weight: 600; }
+  @media (max-width: 700px) { .b-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* article history */
+  .arthist { max-width: 960px; margin: 0 auto; padding: 36px 0 60px; }
+  .arthist .stage-h { text-align: left; margin-bottom: 6px; } .arthist .res-sub { margin-bottom: 28px; }
+  .hist { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 28px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .hist-v { font: 400 32px/1.2 var(--serif); color: var(--ok); }
+  .hist-v span { display: block; font: 400 15px/1.5 var(--sans); color: var(--muted); }
+  .hist p { font: 400 18px/1.6 var(--serif); margin: 4px 0 0; } .hist mark { background: var(--ok-bg); color: var(--ok); padding: 0 3px; border-radius: 3px; }
+  .steps { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 16px 0 0; padding: 0; }
+  .steps b { display: block; font-weight: 500; font-size: 17px; } .steps span { color: var(--muted); font-size: 14px; }
+  .steps .now b { color: var(--ok); font-weight: 600; } .steps .now { border-bottom: 2px solid var(--ok); }
+  .steps .next b { color: var(--warn); }
+  @media (max-width: 700px) { .hist { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -308,12 +402,9 @@
   <div class="wrap">
     <div class="brand" data-home title="Back to the start page"><b>Citewatch</b><span>every citation, checked against the law on its date</span></div>
     <nav>
-      <button data-tab="home" class="on">Start here</button>
-      <button data-tab="library">Library review</button>
-      <button data-tab="check">Check a document</button>
-      <button data-tab="letters">Client letters</button>
-      <button data-tab="ask">Ask the law</button>
-      <button data-tab="article">Article history</button>
+      <button data-tab="check">Review</button>
+      <button data-tab="library">Documents</button>
+      <button data-tab="ask">The law</button>
     </nav>
     <div class="lawdate" id="lawdate"></div>
     <button class="themebtn" id="themebtn" title="Switch between light and dark mode"></button>
@@ -322,154 +413,116 @@
 <main class="wrap">
   <section id="tab-home">
     <div class="hero">
-      <h1 class="hero-name">Citewatch</h1>
-      <p class="hero-line">Is what your firm wrote still the law?</p>
-      <p class="hero-sub">Citewatch reads every French tax code citation in your memos, letters and templates, and checks each figure against the law in force on the date it applies to, and against today's.</p>
-      <div class="row hero-cta"><button class="go big" data-go="check">Check a document</button>
-        <button class="go ghost big" data-go="library">Open the demo library</button></div>
-      <a class="down" href="#start" aria-label="See what you can do">
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+      <h1 class="hero-line2">One old figure in a memo,<br>and your client pays the wrong tax.</h1>
+      <p class="hero-sub">French tax caps change every year, and memos get copied. Citewatch checks every figure against the law on the date it applies to, and gives you your Word file back with each mistake corrected.</p>
+      <div class="row hero-cta"><button class="go big" data-task="memo">See it on a real example</button>
+        <button class="go ghost big" data-go="check">Review a document</button></div>
     </div>
 
-    <div id="start" class="band tm">
-      <h2 class="band-h">See the day your advice goes out of date</h2>
-      <p class="band-sub">Ten files from a demo firm, checked against real law. Drag the date, or press play.</p>
+    <div id="start" class="band story">
+      <h2 class="band-h">From memo to proof</h2>
+      <ol class="steps4">
+        <li><b>The memo says</b><p class="pg-line">“the benefit of the family quotient is capped at <span class="bad">€1,678</span> per half-share”</p><span>It’s about her 2024 income. The figure was copied from an older memo.</span></li>
+        <li><b>The graph finds the right day</b><p class="pg-line">2024 income is taxed under the 2025 finance law</p><span>Not today’s law, and not the law on the day the memo was written.</span></li>
+        <li><b>It reads the law on that day</b><ol class="trail big"><li><b>€1,592</b><span>2022</span></li><li class="was"><b>€1,678</b><span>2023</span></li><li><b>€1,759</b><span>2024</span></li><li class="on"><b>€1,791</b><span>2025</span></li></ol><span>Every value the cap has held, from every version of article 197.</span></li>
+        <li><b>Word shows the correction</b><p class="pg-line">capped at <del>€1,678</del> <ins>€1,791</ins> per half-share</p><span>A tracked change, with the law’s sentence and the official link in the margin. You accept or reject it.</span></li>
+      </ol>
+    </div>
+
+    <div class="band tm">
+      <h2 class="band-h">Then it keeps watching</h2>
+      <p class="band-sub">Ten files from a demo firm, checked against real law. Drag the date, or press play, and see the day each one goes out of date.</p>
       <div class="tm-top"><b id="tmdate"></b><span id="tmcount" aria-live="polite"></span></div>
       <div class="tm-ctl"><button class="go" id="tmplay">Play</button>
         <input type="range" id="tmr" min="0" max="180" step="1" value="0" aria-label="Date of the law"></div>
       <div class="tm-scale" aria-hidden="true"><span>2015</span><span>2020</span><span>2025</span><span>2030</span></div>
       <div id="tmrows"></div>
       <p class="tm-note" id="tmnote"></p>
-    </div>
-
-    <div class="band">
-      <h2 class="band-h">What do you want to do?</h2>
-      <div class="jobs">
-        <button class="job" data-task="memo"><b>Check a memo before it goes out</b><span>Paste it or drop a Word file. Every figure is checked at its own date, and you get a corrected copy.</span><i>→</i></button>
-        <button class="job" data-task="future"><b>Review every document on a date</b><span>See what is already wrong today, and what a voted change will break on 1 January 2028.</span><i>→</i></button>
-        <button class="job" data-task="letters"><b>Tell the clients affected</b><span>One editable letter per client: each figure to fix, the right value, and its source.</span><i>→</i></button>
-      </div>
       <p class="stat" id="homestats">Reading the demo library…</p>
     </div>
 
     <div class="band">
-      <h2 class="band-h">What a check looks like</h2>
-      <figure class="sheet" aria-label="A memo as Citewatch annotates it">
-        <div class="sheet-head"><span>Note to M. Barreau</span><span>20 March 2018</span></div>
-        <div class="sheet-row">
-          <p>Pour l'imposition des revenus de 2017, la déduction forfaitaire de <span class="ok-fig">10 %</span> pour frais professionnels est limitée à <del>12 183 €</del> <ins>12 305 €</ins> par salarié (<span class="cite-a">article 83 du CGI</span>).</p>
-          <aside class="note bad"><b>Wrong when written.</b> 2017 income is taxed under the 2018 finance law. On 30 June 2018 article 83 caps the deduction at 12 305 €; 12 183 € is the previous value.
-            <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037099957" target="_blank" rel="noopener">Version in force, Legifrance</a></aside>
-        </div>
-        <div class="sheet-row">
-          <p>En 2023, l'<span class="cite-a">article 1729 du CGI</span> prévoit une majoration de <span class="ok-fig">40 %</span> en cas de manquement délibéré.</p>
-          <aside class="note ok"><b>Still correct.</b> Read at 31 December 2023, the end of the year the paragraph states.</aside>
-        </div>
-        <figcaption>A real result from the checker, on a sample memo.</figcaption>
-      </figure>
-    </div>
-
-    <div class="band">
       <h2 class="band-h">Measured on a public benchmark</h2>
-      <p class="band-sub">FiscalQA Pro, the official 209 scored questions. Same text, same LLM, same five articles of context. Every number reruns with <span class="mono">make eval</span>.</p>
+      <p class="band-sub">FiscalQA Pro, all 209 scored questions: what did the tax code say on a given date? Same text, same AI model, same amount of context for each system.</p>
       <div class="bars">
-        <div><span>Vector RAG, today's text</span><div class="bar3"><i style="width:.5%"></i></div><b>0.5 %</b></div>
-        <div><span>Vector RAG, every version</span><div class="bar3"><i style="width:24.4%"></i></div><b>24.4 %</b></div>
-        <div><span>Vector RAG, filtered by date</span><div class="bar3"><i style="width:71.3%"></i></div><b>71.3 %</b></div>
-        <div class="us"><span>Citewatch, temporal graph</span><div class="bar3"><i style="width:97.6%"></i></div><b>97.6 %</b></div>
+        <div><span>Vector search, today’s text</span><div class="bar3"><i style="width:.5%"></i></div><b>0.5%</b></div>
+        <div><span>Vector search, every version</span><div class="bar3"><i style="width:24.4%"></i></div><b>24.4%</b></div>
+        <div><span>Vector search, filtered by date</span><div class="bar3"><i style="width:71.3%"></i></div><b>71.3%</b></div>
+        <div class="us"><span>Citewatch, temporal graph</span><div class="bar3"><i style="width:97.6%"></i></div><b>97.6%</b></div>
       </div>
-      <div class="figs">
-        <div><b>20,571</b><span>dated versions of 3,696 tax code articles, with 9,951 figures and their value history</span></div>
-        <div><b>$0.0017</b><span>per question, same model and same text as the vector baselines</span></div>
-        <div><b>3.4 s</b><span>median answer time, every answer with its path and Legifrance sources</span></div>
-      </div>
-      <p class="band-sub" style="margin-top:34px">Graph: SelfGraph on HydraDB, every Legifrance version of every article. Citewatch is a research aid, not legal advice: every verdict links the official version.</p>
+      <p class="band-sub" style="margin-top:34px">The graph holds 20,571 dated versions of 3,696 articles, and 9,951 figures with their history, in SelfGraph on HydraDB. Citewatch is a research aid, not legal advice: every finding links the official text.</p>
     </div>
   </section>
 
   <section id="tab-library" hidden>
-    <div class="lede"><div><b>Your firm's documents, every citation checked.</b> Click a count to filter, or pick a date to see what a future change breaks.</div></div>
-    <div class="toolbar">
-      <div class="reviewon" id="reviewon">Review against the law in force on
-        <input class="d" id="refdate" type="date">
-        <button class="chipbtn" data-ref="today">today</button>
-        <button class="chipbtn" data-ref="2027-01-01">1 Jan 2027</button>
-        <button class="chipbtn" data-ref="2028-01-01">1 Jan 2028</button>
-      </div>
-      <div class="grow"></div>
-      <button class="go ghost" id="csvbtn">Export all findings (CSV)</button>
+    <div class="result wide" id="liblist">
+      <div class="res-top"><div><h1 class="stage-h" id="libhead">Reading the library…</h1>
+        <p class="res-sub">Checked against the law on
+          <select id="refsel" aria-label="Date of the law"></select><input class="d" id="refdate" type="date" aria-label="Another date" hidden></p></div>
+        <div class="row"><button class="go ghost" data-go="letters">Write to the clients</button><button class="go" data-go="check">Add documents</button></div></div>
+      <input id="search" type="search" aria-label="Search the library" placeholder="Search a client, a title or an article">
+      <div id="doclist"><p class="spin">Reading the library from the graph…</p></div>
+      <div id="futout"></div>
+      <p class="lib-foot" id="ownnote"></p><p class="lib-foot"><a id="csvbtn" role="button" tabindex="0">Export every finding as a spreadsheet</a></p>
     </div>
-    <div class="tiles" id="tiles"></div>
-    <div class="lib">
-      <div class="card doclist">
-        <div class="search"><input id="search" placeholder="Search title, client or article…"></div>
-        <div class="items" id="doclist"><p class="spin" style="padding:0 14px">Reading the library from the graph…</p></div>
-      </div>
-      <div id="docview"></div>
-      <div class="rail noprint">
-        <div class="card">
-          <h2>Voted, not yet in force</h2>
-          <div id="futout"><p class="spin">Reading versions with a later start date…</p></div>
-        </div>
-        <div class="card">
-          <h2>Law changes since a date</h2>
-          <div class="row"><input class="d" id="since" type="date" value="2025-01-01"><button class="go sm" id="chgbtn">Show</button></div>
-          <div id="chgout"></div>
-        </div>
-        <details class="card">
-          <summary>Add a document to the library</summary>
-          <div class="form">
-            <input id="ntitle" placeholder="title"><input id="nclient" placeholder="client">
-            <input id="ndate" type="date" title="document date">
-            <select id="nkind"><option value="note">note</option><option value="memo">memo</option><option value="template">template</option><option value="letter">letter</option></select>
-            <textarea id="ntext" placeholder="Paste the memo, letter or template. Every CGI article it cites is checked at the date each paragraph applies to, then against the law in force on the review date."></textarea>
-          </div>
-          <div class="row" style="margin-top:10px"><button class="go" id="addbtn">Check and add</button></div>
-          <div id="addout"></div>
-        </details>
-      </div>
-    </div>
+    <div id="docview" hidden></div>
   </section>
 
   <section id="tab-letters" hidden>
-    <div class="lede"><div><b>One draft letter per client</b><span id="letref"></span>, in French: edit it here, then copy it or open it in your mail app.</div></div>
-    <div class="toolbar"><span id="letcount" class="via"></span><div class="grow"></div>
-      <label class="via"><input type="checkbox" id="showsent"> show letters marked sent</label></div>
-    <div class="letters" id="letters"><p class="spin">Reading the library…</p></div>
+    <div class="result wide">
+      <div class="res-top"><div><h1 class="stage-h" id="lethead">Letters to send</h1>
+        <p class="res-sub">One draft per client, with each figure to correct and its source. Open it, edit it, send it.</p></div>
+        <button class="go ghost" data-go="library">Back to documents</button></div>
+      <div id="letters"><p class="spin">Reading the library…</p></div>
+    </div>
   </section>
 
   <section id="tab-ask" hidden>
-    <div class="lede"><div><b>Ask what the tax code said on any date.</b> Every figure in the answer is re-checked, with its sources.</div></div>
+    <div class="stage" style="padding-bottom:0">
+    <div class="sub"><button class="on" data-go="ask">Ask a question</button><button data-go="article">See how an article changed</button></div>
+    <h1 class="stage-h">Ask what the law said</h1>
+    <p class="stage-sub">On any date since 1990. Every figure in the answer is checked again, with its source.</p>
     <div class="row">
-      <input class="q" id="q" placeholder="e.g. À partir de quel montant de revenus nets d'autres catégories un déficit agricole n'est-il plus imputable ?">
+      <input class="q" id="q" placeholder="What was the cap on the family quotient benefit per half-share?">
       <input class="d" id="qd" type="date" title="The date to read the law at. A date written in the question wins.">
       <button class="go" id="askbtn">Ask</button>
     </div>
-    <p class="hint">Try: <a data-q="D'après le texte en vigueur au 30 mai 2014, à partir de quel montant total de revenus nets d'autres catégories un déficit agricole n'est-il plus imputable sur le revenu global ?">agricultural deficits, 2014</a> ·
-      <a data-q="Quel est le plafond de l'avantage en impôt procuré par le quotient familial pour chaque demi-part ?" data-d="2012-12-31">quotient familial cap, end of 2012</a> ·
-      <a data-q="Quel est le taux normal de la taxe sur la valeur ajoutée ?" data-d="2010-06-01">standard VAT rate, 2010</a></p>
+    <p class="hint">Try: <a data-q="What was the cap on the family quotient benefit per half-share?" data-d="2012-12-31">the family quotient cap at the end of 2012</a> ·
+      <a data-q="What is the standard rate of value added tax?" data-d="2010-06-01">the VAT rate in 2010</a> ·
+      <a data-q="Above what other net income can a farm loss no longer be set against overall income?" data-d="2014-05-30">farm losses in 2014</a></p>
+    </div>
     <div id="askout"></div>
   </section>
 
   <section id="tab-check" hidden>
     <div class="stage" id="stage">
-      <h1 class="stage-h">Check a document</h1>
-      <p class="stage-sub">Paste a memo, letter or opinion, or drop a Word file. Each tax code citation is read at the date its paragraph applies to.</p>
-      <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.txt,.md,text/plain" hidden>
-        <b>Drop a .docx, .txt or .md file here</b>, or click to choose one</label>
-      <textarea id="doc" class="bigdoc" placeholder="…or paste the text here. Example: « Pour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % est limitée à 12 183 € (article 83 du CGI). »"></textarea>
-      <div class="row stage-row">
-        <label class="datefield">Written on <input class="d" id="docd" type="date" title="document date"></label>
-        <button class="go big" id="checkbtn">Check citations</button>
-        <a class="hint" id="sample" style="cursor:pointer;margin:0">or load a sample note</a>
-      </div>
+      <h1 class="stage-h">Review a memo before it goes out</h1>
+      <p class="stage-sub">Every French tax figure is checked against the law on the date it applies to. You get your own Word file back, with each correction tracked and the proof in the margin.</p>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.txt,.md,text/plain" multiple hidden>
+        <b>Drop a Word file here</b><span>or a whole folder’s worth, or click to choose</span></label>
+      <h2 class="l-h">No document at hand? Open one of these</h2>
+      <p class="hint" style="margin:0 0 6px">Written by an invented law firm. The law and every figure are real.</p>
+      <div id="shelf"></div>
+      <p class="try"><button class="linkbtn" id="samples">Review ten files at once</button>, as a firm would when the law changes.</p>
+      <h2 class="l-h">Or try a sentence</h2>
+      <p class="hint" style="margin:0 0 10px">Change the amount or the year, and check it again.</p>
+      <div class="one"><textarea id="one" rows="2" aria-label="A sentence to check">For your 2024 income, the benefit of the family quotient is capped at €1,678 per half-share (article 197 of the French Tax Code).</textarea><button class="go" id="onebtn">Check</button></div>
+      <div id="oneout" aria-live="polite"></div>
+      <details class="more paste"><summary>Paste a longer text</summary>
+        <textarea id="doc" class="bigdoc" placeholder="For 2017 income, the flat-rate deduction of 10% is capped at €12,183 (article 83 of the French Tax Code)."></textarea>
+        <div class="row stage-row">
+          <label class="datefield">Written on <input class="d" id="docd" type="date" title="document date"></label>
+          <button class="go big" id="checkbtn">Review</button>
+        </div></details>
     </div>
     <div id="checkout"></div>
   </section>
 
   <section id="tab-article" hidden>
-    <div class="lede"><div><b>Every version of one article</b>, and every value each figure held.</div></div>
+    <div class="stage" style="padding-bottom:0">
+    <div class="sub"><button data-go="ask">Ask a question</button><button class="on" data-go="article">See how an article changed</button></div>
+    <h1 class="stage-h">See how an article changed</h1>
+    <p class="stage-sub">Every figure an article of the French Tax Code has set, and the day it changed.</p></div>
     <div class="row">
       <input id="anum" placeholder="article, e.g. 50-0" style="width:220px">
       <input class="d" id="adate" type="date" title="as of">
@@ -492,15 +545,16 @@ const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("
 const TABS = ["home", "library", "check", "letters", "ask", "article"];
 function go(tab) {
   if (!TABS.includes(tab)) tab = "home";
-  $$("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+  const place = {letters: "library", article: "ask"}[tab] || tab;
+  $$("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === place));
   TABS.forEach(t => $("#tab-" + t).hidden = t !== tab);
   if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
   if (tab === "letters") renderLetters();
+  if (tab === "library") closeDoc();
   window.scrollTo({top: 0});
 }
 $$("nav button").forEach(b => b.onclick = () => go(b.dataset.tab));
 $$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
-document.querySelector(".down").onclick = (e) => { e.preventDefault(); document.getElementById("start").scrollIntoView({ behavior: "smooth" }); };
 $("[data-home]").onclick = () => go("home");
 async function post(url, body) {
   const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
@@ -525,17 +579,16 @@ async function ask() {
   $("#askbtn").disabled = false;
 }
 function renderAnswer(r) {
+  if (!r.answer) {
+    $("#askout").innerHTML = `<div class="result"><h1 class="stage-h" style="text-align:left">The law on ${fmt(r.date)}</h1><p class="via">The written answer is not available right now. These are the articles Citewatch found, as they stood on that date.</p>
+      ${r.sources.map(s => `<div class="src"><b>Article ${esc(s.num)} CGI</b> · in force since ${fmt(s.in_force_from)} · <a href="${esc(s.url)}" target="_blank" rel="noopener">Read it on Legifrance</a><blockquote>${esc(s.excerpt)}</blockquote></div>`).join("")}</div>`;
+    return;
+  }
   const v = r.verification;
-  const verdict = v.verdict === "verified" ? `<span class="badge b-ok">every figure verified against the graph</span>`
-    : v.verdict === "check" ? `<span class="badge b-bad">a figure does not match the law in force: see below</span>`
-    : `<span class="badge b-mute">no figure to verify</span>`;
   const answer = esc(r.answer).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, ns) => ns.split(/\s*,\s*/).map(n => `<span class="cite" data-n="${n}">[${n}]</span>`).join(""));
-  const srcs = r.sources.map(s => `<div class="src" id="src-${s.n}">
-      <span class="cite">[${s.n}]</span> <b>Article ${esc(s.num)} CGI</b>
-      ${r.verification.sources_cited.includes(s.num) ? '<span class="badge b-ok">cited</span>' : ''}<br>
-      <span class="mono">${esc(s.version_id)}</span> · in force ${esc(s.in_force_from)} → ${esc(s.in_force_to || "today")} ·
-      <a href="${esc(s.url)}" target="_blank" rel="noopener">Legifrance</a><br>
-      <span class="via">found by: ${esc(s.via)} · graph fact <span class="mono">${esc(s.graph_relation)}</span></span></div>`).join("");
+  const used = r.sources.filter(s => v.sources_cited.includes(s.num)), shown = used.length ? used : r.sources;
+  const srcs = shown.map(s => `<div class="src" id="src-${s.n}"><span class="cite">[${s.n}]</span> <a href="${esc(s.url)}" target="_blank" rel="noopener">Article ${esc(s.num)}</a>
+      <span class="via">in force from ${fmt(s.in_force_from)}${s.in_force_to && !s.in_force_to.startsWith("2999") ? ` to ${fmt(s.in_force_to)}` : ""}</span></div>`).join("");
   const figs = v.figures.map(f => `<div class="fig ${esc(f.status)}">${badge(f.status)} <b>${esc(f.quoted)}</b> (article ${esc(f.article)})
       ${f.parameter ? `<div class="via">parameter: “${esc(f.parameter)}”, value in force: ${esc(f.in_force)}</div>` : ""}
       ${f.correction ? `<div><b>Correction:</b> ${esc(f.correction)}</div>` : ""}
@@ -554,14 +607,12 @@ function renderAnswer(r) {
       ${p.followed_citations.length ? `<li>Followed REFERS_TO from the top article to: ${p.followed_citations.map(esc).join(", ")}</li>` : ""}
       ${(p.parameters_in_force || []).length ? `<li>Top article's parameters in force: ${p.parameters_in_force.slice(0, 4).map(x => `${esc(x.parameter.split(" : ").pop())} = <b>${esc(x.value)}</b>`).join("; ")}${p.parameters_in_force.length > 4 ? " …" : ""}</li>` : ""}
       <li>Answer verified: every cited article and figure re-read from the graph as of ${esc(r.date)}</li></ol>`;
-  $("#askout").innerHTML = `<div class="grid">
-    <div>
-      <div class="card"><h2>Answer as of ${esc(r.date)}</h2><div class="answer">${answer}</div>
-        <div class="meta">${verdict}<span>${r.seconds.total}s (retrieve ${r.seconds.retrieve}s, answer ${r.seconds.generate}s, verify ${r.seconds.verify}s)</span><span>$${r.cost_usd.toFixed(5)}</span></div></div>
-      <div class="card" style="margin-top:14px"><h2>Verification</h2>${figs}${ccTxt}</div>
-      <div class="card" style="margin-top:14px"><h2>Path</h2>${path}</div>
-    </div>
-    <div class="card"><h2>Sources: the law in force on ${esc(r.date)}</h2>${srcs}</div></div>`;
+  $("#askout").innerHTML = `<div class="result">
+    <div class="answer">${answer}</div>
+    <p class="res-sub ans-sub">The law on ${fmt(r.date)}. ${v.verdict === "verified" ? `<b class="good">Every figure checked against the graph.</b>` : v.verdict === "check" ? `<b class="bad">A figure does not match the law on that date, see below.</b>` : "It quotes no figure to check."}</p>
+    ${v.figures.some(f => f.status !== "ok") ? figs : ""}
+    <h2 class="l-h">Sources</h2>${srcs}
+    <details class="more"><summary>How this was answered</summary>${path}${ccTxt}<p class="via">${r.seconds.total} s, $${r.cost_usd.toFixed(4)}</p></details></div>`;
   $$(".answer .cite").forEach(c => c.onclick = () => {
     $$(".src").forEach(s => s.classList.remove("hl"));
     const s = $("#src-" + c.dataset.n); if (s) { s.classList.add("hl"); s.scrollIntoView({block: "nearest", behavior: "smooth"}); }
@@ -569,128 +620,208 @@ function renderAnswer(r) {
 }
 
 // ---- Check ----------------------------------------------------------------------------------------
-const SAMPLE = "Note — déduction forfaitaire pour frais professionnels, revenus de 2017\n\nPour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % pour frais professionnels est limitée à 12 183 € par salarié (article 83 du CGI).\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré.";
-$("#sample").onclick = () => { $("#doc").value = SAMPLE; $("#docd").value = "2018-03-20"; $("#checkbtn").click(); };
+const SAMPLES = ["Advice on charitable donations", "Advice on farm losses", "Letter on non-resident withholding tax", "Note on corporate income tax", "Note on donations and the family quotient",
+  "Note on employment expenses", "Note on the family quotient", "Template - VAT engagement letter", "Template - cap on local business tax", "Template - tax credit for home help"];
+const sampleFile = async name => new File([await (await fetch(`/samples/${encodeURIComponent(name)}.docx`)).blob()], name + ".docx");
+$("#samples").onclick = async () => { try { loadFiles(await Promise.all(SAMPLES.map(sampleFile))); } catch (e) { toast("The sample files could not be loaded."); } };
+const SHELF = [
+  ["Memo - Ms Petit, 2024 income tax", "Advice to a client on her 2024 taxes", "Two caps copied from older memos, and a penalty rate that never existed."],
+  ["Template - VAT engagement letter", "A letter the firm sends to every new client", "It relies on an article that was repealed a month earlier."],
+  ["Note on corporate income tax", "A note on a company’s 2021 tax rate", "Right when it was written. Someone wants to reuse it today."],
+  ["Template - tax credit for home help", "A template about hiring help at home", "Nothing is wrong, and it should say so."],
+  ["Note en français - frais professionnels", "The same kind of memo, written in French", "Lawyers in France write in French. It works the same way."]];
+$("#shelf").innerHTML = SHELF.map(([f, what, why], i) => `<div class="sh"><button data-open="${i}"><b>${what}</b><span>${why}</span></button><a href="/samples/${encodeURIComponent(f)}.docx" download>Word file</a></div>`).join("");
+$$("#shelf [data-open]").forEach(b => b.onclick = async () => { b.disabled = true; try { await loadFiles([await sampleFile(SHELF[b.dataset.open][0])]); } catch (e) { toast("This file could not be loaded."); } b.disabled = false; });
+$("#onebtn").onclick = async () => { const text = $("#one").value.trim(); if (!text) return $("#one").focus();
+  $("#onebtn").disabled = true; $("#oneout").innerHTML = `<p class="spin">Asking the graph…</p>`;
+  try { const r = await post("/api/check", {text, date: TODAY}), cards = cardsOf(r), say = v => r.english ? enFig(v) : v;
+    $("#oneout").innerHTML = cards.length ? cards.map(c => `<div class="onec"><h3>${c.head}</h3><p>${nb(`${c.why} ${c.text}`)}</p>${trailOf(c, say)}</div>`).join("")
+      : r.findings.length ? `<div class="onec"><h3 class="good">Right</h3><p>${nb(r.findings.map(f => `${dateWhy(f.governing_date, f.date_source)} Article ${esc(f.article)} says so on ${fmt(f.governing_date)}.`).join(" "))}</p></div>`
+      : `<div class="onec"><p>No citation found. Name an article, as in “article 197 of the French Tax Code”.</p></div>`; }
+  catch (e) { $("#oneout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("#onebtn").disabled = false; };
 const BADFIG = new Set(["outdated", "premature", "figure_mismatch", "not_in_force_text"]);
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// The paragraphs a finding speaks about: those citing its article and quoting the figure.
-const paraHas = (para, f, x) => new RegExp("art(icle|\\.)?\\s*" + reEsc(f.article) + "(?![\\w-])", "i").test(para) && para.includes(x.quoted);
-const fixable = x => BADFIG.has(x.status) && /\d/.test(x.in_force || "") && x.in_force !== x.quoted;
-let CHECKED = null;
-function checkCorrected(text, findings) {
-  return text.split("\n").map(para => {
-    let out = para;
-    for (const f of findings) for (const x of f.figures || []) if (fixable(x) && paraHas(para, f, x)) out = out.split(x.quoted).join(x.in_force);
-    return out;
-  }).join("\n");
+let CHECKED = null, SOURCE = null;
+// The Word file back, with tracked changes: the user's own file when one was dropped, else the pasted text as a new one.
+async function redlined(file, text, date, skip = [], update = []) {
+  const word = file && /\.docx$/i.test(file.name);
+  const r = word ? await fetch("/api/redline?" + new URLSearchParams([...(date ? [["date", date]] : []), ...skip.map(s => ["skip", s]), ...update.map(s => ["update", s])]), {method: "POST", body: file})
+    : await fetch("/api/redline-text", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text, date, skip, update})});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "The file could not be written.");
+  return {blob: await r.blob(), corrected: +r.headers.get("X-Corrected"), questioned: +r.headers.get("X-Questioned"), changed: +r.headers.get("X-Changed")};
 }
-function checkAnnotated(text, findings, redline) {
-  return text.split("\n").map(para => {
-    const marks = new Map();
-    for (const f of findings) for (const x of f.figures || []) if (paraHas(para, f, x)) marks.set(x.quoted, [x, f]);
-    let html = esc(para).replace(/(art(?:icle|\.)\s*[0-9][0-9A-Za-z\- ]*?\s+(?:du\s+)?(?:CGI|code général des impôts))/gi, '<span class="a">$1</span>');
-    const keys = [...marks.keys()].sort((a, b) => b.length - a.length);
-    if (keys.length) html = html.replace(new RegExp(keys.map(k => reEsc(esc(k))).join("|"), "g"), m => {
-      const [x, f] = marks.get(keys.find(k => esc(k) === m));
-      const bad = BADFIG.has(x.status), tip = esc(bad ? (x.correction || x.diagnosis || x.status) : `matches the law on ${f.governing_date}`);
-      return bad && redline && fixable(x) ? `<del>${m}</del> <ins>${esc(x.in_force)}</ins>` : `<span class="${bad ? "r" : "g"}" title="${tip}">${m}</span>`;
-    });
-    return html;
-  }).join("\n");
+const outName = n => n.replace(/\.(docx|txt|md)$/i, "").replace(/[\\/:*?"<>|]/g, "-").trim() + " (checked).docx";
+function save(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-$("#checkbtn").onclick = async () => {
-  const text = $("#doc").value.trim(); if (!text) { $("#doc").focus(); return; }
-  $("#checkbtn").disabled = true; $("#checkout").innerHTML = `<p class="spin">Reading every cited article as of its date…</p>`;
-  try {
-    const r = await post("/api/check", {text, date: $("#docd").value.trim() || null});
-    CHECKED = {text, findings: r.findings, date: $("#docd").value.trim() || TODAY};
-    const link = f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Read article ${esc(f.article)} on Legifrance</a>` : "";
-    const when = f => { const m = /^income of (\d{4}).*finance law for (\d{4})/.exec(f.date_source);
-      return m ? `${m[1]} income is taxed under the ${m[2]} finance law.` : f.date_source.startsWith("tax year") ? `The paragraph is about ${f.governing_date.slice(0, 4)}.`
-        : f.date_source.startsWith("date stated") ? `The paragraph gives the date ${fmt(f.governing_date)}.` : f.date_source === "document date" ? "The paragraph gives no date, so the document's own date applies." : "No date is given, so today's law applies."; };
-    const how = f => `<details class="how"><summary>How this was checked</summary><p>${when(f)} Article ${esc(f.article)} was read as it stood on ${fmt(f.governing_date)}${f.version ? `, version ${esc(f.version.version_id)}` : ""}, out of ${f.chain.length} versions on file.</p></details>`;
-    const why = (f, x) => { const m = /from (\S+) to (\S+)$/.exec(x.quoted_was || "");
-      if (x.status === "outdated" && m) return `${when(f)} For that date, article ${esc(f.article)} sets ${esc(x.in_force)}. ${esc(x.quoted)} is the earlier value.`;
-      if (x.status === "premature" && m) return `${when(f)} For that date, article ${esc(f.article)} sets ${esc(x.in_force)}. ${esc(x.quoted)} only applies from ${fmt(m[1])}.`;
-      return /ever stated/.test(x.diagnosis || "") ? `This figure appears in no version of article ${esc(f.article)}.${x.closest ? ` The closest passage on ${fmt(f.governing_date)} gives <b>${esc(x.closest.value)}</b>: “${esc(x.closest.quote.replace(/\s*[;.]\s*$/, ""))}”.` : (x.article_states || []).length ? ` On ${fmt(f.governing_date)} the article states ${x.article_states.slice(0, 4).map(v => `<b>${esc(v)}</b>`).join(", ")}${x.article_states.length > 4 ? " and others" : ""}.` : " Check it against the article."}` : esc((x.diagnosis || x.correction || "").replace(/\d{4}-\d{2}-\d{2}/g, fmt)); };
-    const item = (f, head, body) => `<div class="todo"><div class="todo-h">${head}</div><p>${body.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")}</p><div class="todo-f">${link(f)}${how(f)}</div></div>`;
-    const problems = [], fine = [];
-    for (const f of r.findings) {
-      if (f.status === "not_in_force") problems.push(item(f, `Article ${esc(f.article)} was not in force`, `It had no version in force on ${fmt(f.governing_date)}, the date this paragraph applies to.`));
-      else if (f.status === "unknown_article") problems.push(item(f, `Article ${esc(f.article)} was not found`, "This article number is not in the tax code on file."));
-      else if (!(f.figures || []).length) fine.push(`<li>Article ${esc(f.article)}: in force on ${fmt(f.governing_date)}, no figure quoted. ${link(f)}</li>`);
-      for (const x of f.figures || []) {
-        if (BADFIG.has(x.status)) problems.push(item(f, fixable(x) ? `<del>${esc(x.quoted)}</del><i>→</i><ins>${esc(x.in_force)}</ins>` : `<del class="q">${esc(x.quoted)}</del>`, why(f, x)));
-        else fine.push(`<li><b>${esc(x.quoted)}</b>, article ${esc(f.article)} on ${fmt(f.governing_date)}. ${link(f)}</li>`);
-      }
-    }
-    const nfix = r.findings.flatMap(f => f.figures || []).filter(fixable).length, nprob = problems.length;
-    const first = (text.split("\n").find(l => l.trim()) || "Document").trim();
-    $("#stage").hidden = r.findings.length > 0;
-    $("#checkout").innerHTML = !r.findings.length ? `<p class="empty">No tax code citation found. Write citations as “article 156 du CGI” or “art. 1729 CGI”.</p>` : `
-      <div class="result">
-        <div class="res-top"><div><h1 class="stage-h">${nprob ? `${nprob} thing${nprob > 1 ? "s" : ""} to fix` : "Nothing to fix"}</h1>
-          <p class="res-sub">${r.findings.length} citation${r.findings.length > 1 ? "s" : ""} checked against the law on the date each one applies to.</p></div>
-          <button class="go ghost" id="again">Check another</button></div>
-        ${problems.join("")}
-        <div class="page"><div class="annot">${checkAnnotated(text, r.findings, true)}</div></div>
-        <div class="row res-act">${nfix ? `<button class="go big" id="cpfixed">Copy corrected text</button>` : ""}<button class="go ghost big" id="edit">Edit the text</button></div>
-        ${fine.length ? `<details class="more"><summary>${fine.length} ${fine.length > 1 ? "items" : "item"} already correct</summary><ul>${fine.join("")}</ul></details>` : ""}
-        <details class="more"><summary>Save to the library and recheck when the law changes</summary>
-          <div class="row"><input id="wtitle" aria-label="Title" value="${esc(first.slice(0, 90))}" style="flex:1 1 300px"><input id="wclient" aria-label="Client" placeholder="Client" style="width:200px">
-            <button class="go" id="watchbtn">Save</button></div><div id="watchout"></div></details>
-      </div>`;
-    if (r.findings.length) window.scrollTo({ top: 0 });
-    const back = clear => { $("#stage").hidden = false; $("#checkout").innerHTML = ""; if (clear) { $("#doc").value = ""; $("#docd").value = ""; } $("#doc").focus(); };
-    if ($("#again")) { $("#again").onclick = () => back(true); $("#edit").onclick = () => back(false); }
-    const cp = $("#cpfixed"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(checkCorrected(text, r.findings)); toast("Corrected text copied"); };
-    const wb = $("#watchbtn"); if (wb) wb.onclick = async () => {
-      wb.disabled = true; $("#watchout").innerHTML = `<p class="spin">Storing each citation in the graph…</p>`;
-      try {
-        const a = await post("/api/library", {title: $("#wtitle").value.trim() || first, client: $("#wclient").value.trim(), date: CHECKED.date, kind: "note", text});
-        $("#watchout").innerHTML = `<p class="hint">Added to the library. <a id="openlib">Open it there →</a></p>`;
-        $("#openlib").onclick = async () => { go("library"); await loadLibrary(a.id); };
-      } catch (e) { $("#watchout").innerHTML = `<p class="err">${esc(e.message)}</p>`; wb.disabled = false; }
-    };
-  } catch (e) { $("#stage").hidden = false; $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-  $("#checkbtn").disabled = false;
-};
+// A value of the graph ("1 791 €", "26,5 %") as an English document writes it.
+const isEn = s => (s.match(/\b(the|of|and|is|for|to|by|are|under|with)\b/gi) || []).length > (s.match(/\b(le|la|les|des|du|de|et|est|pour|une?|au)\b/gi) || []).length;
+const enFig = v => { const m = /^([\d\s.  ]+)(?:,(\d+))?\s*(€|%)$/.exec((v || "").trim()); if (!m) return v || "";
+  const n = m[1].replace(/\D/g, "").replace(/\B(?=(\d{3})+$)/g, ",") + (m[2] ? "." + m[2] : ""); return m[3] === "€" ? "€" + n : n + "%"; };
+const nb = s => s.replace(/(\d) (?=[\d€%])/g, "$1 ");
+const inQuote = (q, vals) => vals.filter(Boolean).reduce((h, v) => h.replace(new RegExp(`(^|[^\\d,.])(${esc(v).split(/[\s  ]+/).map(reEsc).join("[\\s\\u00a0\\u202f]*")})(?!\\d)`), "$1<mark>$2</mark>"), esc(q));
 
-// Word files: a .docx is a zip; read word/document.xml with the browser's own inflate.
-async function docxText(buf) {
-  const u8 = new Uint8Array(buf), dv = new DataView(buf);
-  let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error("This is not a .docx file.");
-  let p = dv.getUint32(eocd + 16, true);
-  for (let k = 0, n = dv.getUint16(eocd + 10, true); k < n; k++) {
-    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true),
-      xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
-    if (new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)) === "word/document.xml") {
-      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = u8.subarray(start, start + size);
-      const xml = method === 0 ? new TextDecoder().decode(data)
-        : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
-      const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", d = new DOMParser().parseFromString(xml, "application/xml");
-      return [...d.getElementsByTagNameNS(W, "p")].map(par => [...par.getElementsByTagNameNS(W, "*")]
-        .map(n => n.localName === "t" ? n.textContent : n.localName === "tab" ? "\t" : n.localName === "br" ? "\n" : "").join(""))
-        .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+// What the reader is shown for one finding: a correction, a figure that has changed since, or a question.
+function cardsOf(r) {
+  const say = v => r.english ? enFig(v) : v, cards = [];
+  for (const f of r.findings) {
+    const art = `Article ${esc(f.article)}`, on = fmt(f.governing_date), base = {f, why: dateWhy(f.governing_date, f.date_source)};
+    if (f.status === "not_in_force") cards.push({...base, id: f.id, kind: "ask", at: [f.pos], len: f.cited_as.length, label: "Check this", head: `${art} was not in force`,
+      text: `It had no version in force on ${on}. Citewatch has no replacement to offer.`});
+    else if (f.status === "unknown_article") cards.push({...base, id: f.id, kind: "ask", at: [f.pos], len: f.cited_as.length, label: "Check this", head: `${art} was not found`, text: "This number is not in the tax code on file.", silent: true});
+    for (const x of f.figures || []) {
+      const b = {...base, x, id: x.id, at: x.at || [], len: x.quoted.length}, q = esc(x.quoted);
+      if (x.replacement) { const m = /from (\S+) to (\S+)$/.exec(x.quoted_was || ""), to = esc(x.replacement);
+        cards.push({...b, kind: "fix", label: "Correction", head: `<del>${q}</del> <i>→</i> <ins>${to}</ins>`,
+          text: `On ${on}, ${art.toLowerCase()} sets ${to}. ${m && x.status === "premature" ? `${q} only applies from ${fmt(m[1])}.` : `${q} is an earlier year’s figure.`}`,
+          fr: x.evidence && x.evidence.quote, marks: [x.in_force]}); }
+      else if (x.later) cards.push({...b, kind: "later", label: "Changed since", head: `${q} <i>→</i> <span class="since">${x.later.to ? esc(say(x.later.to)) : "article repealed"}</span>`,
+        text: `Right on ${on}, so your text stays as it is. It changed on ${fmt(x.later.on)}. Using this text again for a later period? Update it.`, fr: x.evidence && x.evidence.quote, marks: [x.quoted, x.in_force]});
+      else if (BADFIG.has(x.status)) { const st = (x.article_states || []).slice(0, 4).map(v => `<b>${esc(say(v))}</b>`);
+        cards.push({...b, kind: "ask", label: "Check this", head: `${q}`, text: `${/ever stated/.test(x.diagnosis || "") ? `No version of ${art.toLowerCase()} has ever stated this figure.` : `${art} does not state this figure on ${on}.`}${st.length ? ` ${x.states_more ? "Among others, it states" : "It states"} ${st.length > 1 ? st.slice(0, -1).join(", ") + " and " + st[st.length - 1] : st[0]}.` : ""} Citewatch won’t guess which one you meant.`,
+          fr: x.closest && x.closest.quote, marks: [x.closest && x.closest.value]}); }
     }
-    p += 46 + nl + xl + cl;
   }
-  throw new Error("No document text found in this .docx.");
+  return cards.sort((a, b) => (a.at[0] ?? a.f.pos) - (b.at[0] ?? b.f.pos));
+}
+// The memo as a page: each figure marked where it stands, each footnote at the foot.
+function pageOf(text, r, cards) {
+  const marks = [], notes = [];
+  for (const c of cards) for (const a of c.at) marks.push({a, b: a + c.len, c});
+  for (const f of r.findings) for (const x of f.figures || []) if (x.status === "ok" && !x.later) for (const a of x.at || []) marks.push({a, b: a + x.quoted.length, ok: f});
+  marks.sort((m, n) => m.a - n.a || (m.ok ? 1 : 0) - (n.ok ? 1 : 0));
+  const render = (a, b) => { let out = "", at = a;
+    for (const m of marks) { if (m.a < at || m.b > b) continue;
+      const s = esc(text.slice(m.a, m.b)); out += esc(text.slice(at, m.a));
+      out += m.ok ? `<span class="g" title="Right on ${fmt(m.ok.governing_date)}, article ${esc(m.ok.article)}">${s}</span>` : `<button class="m ${m.c.kind}" data-c="${esc(m.c.id)}">${m.c.kind === "fix" ? `<del>${s}</del> <ins>${esc(m.c.x.replacement)}</ins>` : m.c.kind === "later" && m.c.x.later.to ? `<del>${s}</del> <ins>${esc(r.english ? enFig(m.c.x.later.to) : m.c.x.later.to)}</ins>` : s}</button>`; at = m.b; }
+    return out + esc(text.slice(at, b)); };
+  let pos = 0;
+  const body = text.split("\n\n").map((para, i) => { const start = pos; pos += para.length + 2;
+    let html = "", at = start;
+    for (const m of para.matchAll(/ \[([^\]]*(?:rticle|art\.)[^\]]*)\]/g)) { const s = start + m.index; notes.push(render(s + 2, s + m[0].length - 1).trim()); html += render(at, s) + `<sup>${notes.length}</sup>`; at = s + m[0].length; }
+    html += render(at, start + para.length);
+    const cells = html.split("\n");
+    return i && cells.length === 2 && cells[0].length < 40 && cells[1].length > 60 ? `<div class="pg-row"><b>${cells[0]}</b><span>${cells[1]}</span></div>` : cells.length === 1 && i && i < 4 && para.length < 90 && !/[.:;,]$/.test(para.trim()) ? `<h2>${cells[0]}</h2>` : `<p>${cells.join("<br>")}</p>`; }).join("");
+  return body + (notes.length ? `<ol class="pg-notes">${notes.map(n => `<li>${n}</li>`).join("")}</ol>` : "");
+}
+const trailOf = (c, say) => { const tr = c.x && c.x.trail; if (!tr || tr.length < 2) return "";
+  const q = c.x.quoted.replace(/\D/g, ""); return `<ol class="trail">${tr.map(h => { const v = say(h.value), was = c.kind === "fix" && v.replace(/\D/g, "") === q;
+    return `<li class="${h.applies ? "on" : was ? "was" : ""}"><b>${esc(v)}</b><span>${h.from.slice(0, 4)}</span></li>`; }).join("")}</ol>`; };
+const DECIDE = {fix: ["Accept", "Reject"], ask: ["Add a comment", "Skip"], later: ["Update it", "Leave it"]};
+
+$("#checkbtn").onclick = () => { const text = $("#doc").value.trim(); if (!text) return $("#doc").focus(); SOURCE = null; review(text, $("#docd").value.trim() || null, null); };
+async function review(text, date, file) {
+  SOURCE = file ? {file, text} : null;
+  const name = file ? file.name.replace(/\.\w+$/, "") : (text.split("\n").find(l => l.trim()) || "Pasted text").trim().slice(0, 80);
+  $("#stage").hidden = true;
+  $("#checkout").innerHTML = `<div class="rv"><div class="rv-top"><div><h1>${esc(name)}</h1><p class="res-sub" id="rvsub">Reading each citation, and the date it applies to…</p></div></div>
+    <div class="rv-main"><div class="pg reading">${pageOf(text, {findings: []}, [])}</div><div class="rv-cards"></div></div></div>`;
+  window.scrollTo({top: 0});
+  let r; try { r = await post("/api/check", {text, date}); } catch (e) { $("#stage").hidden = false; $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (!r.findings.length) { $("#checkout").innerHTML = `<div class="result"><h1 class="stage-h">No tax code citation found</h1><p class="res-sub">Write them as “article 197 of the French Tax Code” or “article 197 du CGI”.</p><div class="row res-act"><button class="go big" id="again">Review another</button></div></div>`; $("#again").onclick = backToDrop; return; }
+  CHECKED = {text, date: date || TODAY};
+  const cards = cardsOf(r), decided = new Map(), say = v => r.english ? enFig(v) : v, n = k => cards.filter(c => c.kind === k).length;
+  const right = r.findings.flatMap(f => f.figures || []).filter(x => x.status === "ok" && !x.later).length, s = (k, w, p) => k ? `<b class="${p}">${k}</b> ${w}${k > 1 && w !== "to check" && w !== "changed since" ? "s" : ""}` : "";
+  $("#checkout").innerHTML = `<div class="rv"><div class="rv-top"><div><h1>${esc(name)}</h1>
+      <p class="rv-counts">${[s(n("fix"), "correction", "bad"), s(n("ask"), "to check", "warn"), s(n("later"), "changed since", "warn"), right ? `<b class="good">${right}</b> verified` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("")}</p></div>
+      <div class="row"><button class="go ghost" id="again">Review another</button><button class="go" id="rvword">Download in Word</button></div></div>
+    <div class="rv-main"><div class="pg">${pageOf(text, r, cards)}</div>
+      <div class="rv-cards">${cards.map(c => `<article class="cd ${c.kind}" data-c="${esc(c.id)}"><div class="cd-l">${c.label}</div><h3>${c.head}</h3>
+        <p class="plain-w" hidden></p><p>${nb(`${c.why} ${c.text}`)}</p>${trailOf(c, say)}
+        ${c.fr ? `<details class="law"><summary>Read the law</summary><blockquote lang="fr">${inQuote(c.fr, c.marks || [])}</blockquote><blockquote class="tr" data-fr="${esc(c.fr)}" hidden></blockquote></details>` : ""}
+        <div class="cd-f">${c.silent ? "" : `<button data-v="yes">${DECIDE[c.kind][0]}</button><button data-v="no">${DECIDE[c.kind][1]}</button>`}${c.f.url ? `<a href="${esc(c.f.url)}" target="_blank" rel="noopener">Legifrance</a>` : ""}</div></article>`).join("")
+        || `<article class="cd"><h3>Nothing to fix</h3><p>Every figure matches the law on the date it applies to.</p></article>`}</div></div>
+    <div class="rv-end" id="rvend" hidden></div></div>`;
+  $("#again").onclick = backToDrop;
+  const main = $(".rv-main"), cardOf = id => $$(".cd", main).find(c => c.dataset.c === id), marksOf = id => $$(".pg .m", main).filter(m => m.dataset.c === id);
+  const place = () => { const wide = getComputedStyle($(".rv-cards")).position === "relative" && innerWidth > 1080, top = main.getBoundingClientRect().top; let y = 0;
+    $$(".cd", main).forEach(c => { const m = marksOf(c.dataset.c)[0]; if (!wide) { c.style.top = ""; return; }
+      y = Math.max(y, m ? m.getBoundingClientRect().top - top - 10 : y); c.style.top = y + "px"; y += c.offsetHeight + 16; });
+    $(".rv-cards").style.minHeight = wide ? y + "px" : ""; };
+  place(); addEventListener("resize", place); document.fonts && document.fonts.ready.then(place);
+  $$(".law", main).forEach(d => d.ontoggle = place);
+  const focus = (id, go) => { $$(".on-it", main).forEach(e => e.classList.remove("on-it")); const c = cardOf(id); [c, ...marksOf(id)].filter(Boolean).forEach(e => e.classList.add("on-it")); if (go && c) c.scrollIntoView({block: "nearest", behavior: "smooth"}); };
+  $$(".pg .m", main).forEach(m => m.onclick = () => focus(m.dataset.c, true));
+  $$(".cd", main).forEach(c => { c.onmouseenter = () => c.dataset.c && focus(c.dataset.c);
+    $$("[data-v]", c).forEach(b => b.onclick = () => { const id = c.dataset.c, v = b.dataset.v; if (decided.get(id) === v) decided.delete(id); else decided.set(id, v);
+      const now = decided.get(id); c.dataset.done = now || ""; marksOf(id).forEach(m => m.dataset.done = now || ""); $$("[data-v]", c).forEach(o => o.classList.toggle("sel", o.dataset.v === now));
+      const left = cards.filter(k => !k.silent && !decided.has(k.id)).length; $("#rvword").classList.toggle("ready", !left); }); });
+  const fr = [...new Map(cards.filter(c => c.fr && c.f.version).map(c => [c.fr, {quote: c.fr, version: c.f.version.version_id}])).values()];
+  if (fr.length) post("/api/translate", {quotes: fr}).then(({english}) => { $$(".tr", main).forEach(b => { const got = english[b.dataset.fr.trim()]; if (!got) return; const e = got.english, pw = b.closest(".cd").querySelector(".plain-w"); if (got.plain) { pw.textContent = got.plain; pw.hidden = false; } const c = cards.find(k => k.fr === b.dataset.fr);
+    b.innerHTML = `${inQuote(e, (c.marks || []).filter(Boolean).map(enFig))}<cite>English translation, for reference. The French text is the law.</cite>`; b.hidden = false; }); place(); }).catch(() => {});
+  $("#rvword").onclick = async e => { const b = e.target, kindOf = id => cards.find(c => c.id === id).kind, skip = [...decided].filter(([id, v]) => v === "no" && kindOf(id) !== "later").map(([id]) => id), update = [...decided].filter(([id, v]) => v === "yes" && kindOf(id) === "later").map(([id]) => id); b.disabled = true; b.textContent = "Writing your file…";
+    try { const d = await redlined(SOURCE && SOURCE.file, text, date, skip, update); save(d.blob, outName(file ? file.name : name)); finish(d); } catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = "Download in Word"; };
+  const finish = d => { const end = $("#rvend"), list = [[d.corrected, "tracked correction"], [d.questioned + d.changed, "comment"]].filter(([k]) => k).map(([k, w]) => `${k} ${w}${k > 1 ? "s" : ""}`).join(" and ");
+    end.hidden = false; end.innerHTML = `<h2>Your Word file is in your downloads</h2><p>${list ? `It holds ${list}. Open it in Word and use Review, Accept or Reject, as with any colleague’s edits.` : "Nothing needed changing."}</p>
+      <p>The law will change again. Keep this document, and Citewatch shows you the day a figure in it goes out of date, then updates it for you.</p>
+      <div class="row"><input id="wclient" aria-label="Client" placeholder="Client name"><button class="go big" id="watchbtn">Keep this document</button></div><div id="watchout"></div>`;
+    end.scrollIntoView({block: "nearest", behavior: "smooth"});
+    $("#watchbtn").onclick = async () => { $("#watchbtn").disabled = true; $("#watchout").innerHTML = `<p class="spin">Storing the memo and its citations in the graph…</p>`;
+      try { const a = await post("/api/library", {title: name, client: $("#wclient").value.trim(), date: CHECKED.date, kind: "note", text});
+        $("#watchout").innerHTML = `<p>Kept, for you only. <button class="linkbtn" id="openlib">See your documents</button></p>`; $("#openlib").onclick = async () => { go("library"); await loadLibrary(); }; }
+      catch (e) { $("#watchout").innerHTML = `<p class="err">${esc(e.message)}</p>`; $("#watchbtn").disabled = false; } }; };
+}
+function backToDrop() { $("#stage").hidden = false; $("#checkout").innerHTML = ""; $("#doc").value = ""; $("#docd").value = ""; window.scrollTo({top: 0}); }
+
+// A Word file is read by the server, so the page shows exactly what was checked, footnotes included.
+async function docxRead(f) {
+  const r = await fetch("/api/read", {method: "POST", body: f}), d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || "This file could not be read.");
+  return d;
 }
 async function loadFile(f) {
   if (!f) return;
   try {
-    $("#doc").value = /\.docx$/i.test(f.name) ? await docxText(await f.arrayBuffer()) : await f.text();
-    if (!$("#docd").value && f.lastModified) $("#docd").value = new Date(f.lastModified).toISOString().slice(0, 10);
-    toast(`${f.name} loaded`); $("#checkbtn").click();
-  } catch (e) { $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    const word = /\.docx$/i.test(f.name), d = word ? await docxRead(f) : {text: (await f.text()).trim(), created: null};
+    review(d.text, d.created || (f.lastModified ? new Date(f.lastModified).toISOString().slice(0, 10) : null), f);
+  } catch (e) { $("#stage").hidden = false; $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
-$("#file").onchange = e => loadFile(e.target.files[0]);
+// Many files at once: each is checked and written back on its own; a file that needs nothing is only listed.
+async function loadFiles(list) {
+  const files = [...list].filter(f => /\.(docx|txt|md)$/i.test(f.name) && !f.name.startsWith("~$"));
+  if (!files.length) { $("#checkout").innerHTML = `<p class="err">Drop a Word file (.docx) or a text file. Older .doc and PDF files need saving as .docx first.</p>`; return; }
+  if (files.length < 2) return loadFile(files[0]);
+  const rows = files.map(f => ({f, state: "wait"})), marked = r => r.corrected || r.questioned || r.changed;
+  $("#stage").hidden = true;
+  const draw = () => {
+    const done = rows.filter(r => r.state === "done"), fix = done.filter(r => r.corrected || r.questioned), old = done.filter(r => r.changed), out = done.filter(marked), busy = rows.some(r => r.state === "wait");
+    const total = fix.reduce((n, r) => n + r.corrected + r.questioned, 0);
+    $("#checkout").innerHTML = `<div class="result"><div class="res-top"><div>
+        <h1 class="stage-h">${busy ? `Checking ${rows.filter(r => r.state !== "wait").length + 1} of ${rows.length}…` : `${fix.length} of ${rows.length} documents need a correction`}</h1>
+        <p class="res-sub">${busy ? "Each citation is read as of the date its paragraph applies to." : `${total} figure${total === 1 ? "" : "s"} or article${total === 1 ? "" : "s"} to review, marked in your own files.${old.length ? ` ${old.length} document${old.length > 1 ? "s quote" : " quotes"} a figure that was right and has changed since.` : ""}`}</p></div>
+        <button class="go ghost" id="again">Check others</button></div>
+      <div class="batch">${rows.map((r, i) => `<div class="b-row"><button class="b-name" data-open="${i}">${esc(r.f.name)}</button>
+        <span>${r.state === "wait" ? "Waiting" : r.state === "fail" ? `<b class="bad">${esc(r.error)}</b>` : !marked(r) ? "Nothing to fix"
+          : [r.corrected ? `<b class="bad">${r.corrected} corrected</b>` : "", r.questioned ? `<b class="warn">${r.questioned} to review</b>` : "", r.changed ? `${r.changed} changed since` : ""].filter(Boolean).join(", ")}</span>
+        ${r.blob && marked(r) ? `<button class="go ghost sm" data-save="${i}">Download</button>` : "<i></i>"}</div>`).join("")}</div>
+      ${!busy && out.length > 1 ? `<div class="row res-act"><button class="go big" id="saveall">Download all ${out.length} marked files</button><button class="go ghost big" id="keepall">Keep all ${rows.length} documents</button></div>` : ""}</div>`;
+    $("#again").onclick = backToDrop;
+    $$("[data-save]").forEach(b => b.onclick = () => { const r = rows[b.dataset.save]; save(r.blob, outName(r.f.name)); });
+    $$("[data-open]").forEach(b => b.onclick = () => { if (!busy) loadFile(rows[b.dataset.open].f); });
+    if ($("#keepall")) $("#keepall").onclick = async e => { const b = e.target; b.disabled = true; let k = 0;
+      for (const r of rows) { if (!r.text) continue; b.textContent = `Keeping ${++k} of ${rows.length}…`;
+        try { await post("/api/library", {title: r.f.name.replace(/\.\w+$/, ""), client: "", date: r.date, kind: "note", text: r.text}); } catch (err) { toast(err.message); break; } }
+      go("library"); loadLibrary(); };
+    if ($("#saveall")) $("#saveall").onclick = async () => { for (const r of out) { save(r.blob, outName(r.f.name)); await new Promise(k => setTimeout(k, 350)); } };
+  };
+  draw(); window.scrollTo({top: 0});
+  for (const r of rows) {
+    try {
+      const word = /\.docx$/i.test(r.f.name), saved = new Date(r.f.lastModified || Date.now()).toISOString().slice(0, 10);
+      const d = word ? await docxRead(r.f) : {text: await r.f.text()}, date = d.created || saved;
+      Object.assign(r, await redlined(r.f, word ? null : d.text, date), {state: "done", text: d.text, date});
+    } catch (e) { Object.assign(r, {state: "fail", error: e.message}); }
+    if (!$(".batch")) return;
+    draw();
+  }
+}
+$("#file").onchange = e => { loadFiles(e.target.files).finally(() => { e.target.value = ""; }); };
 ["dragenter", "dragover"].forEach(t => $("#drop").addEventListener(t, e => { e.preventDefault(); $("#drop").classList.add("over"); }));
 ["dragleave", "drop"].forEach(t => $("#drop").addEventListener(t, e => { e.preventDefault(); $("#drop").classList.remove("over"); }));
-$("#drop").addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
+$("#drop").addEventListener("drop", e => loadFiles(e.dataTransfer.files));
 
 // ---- Article history ------------------------------------------------------------------------------
 $$("[data-art]").forEach(a => a.onclick = () => { $("#anum").value = a.dataset.art; $("#artbtn").click(); });
@@ -707,12 +838,20 @@ $("#artbtn").onclick = async () => {
       return `<div title="${esc(v.version_id || "not in force")} ${esc(v.from)} → ${esc(v.to)}" style="flex:${Math.max(b - a, 1) / span};background:${!v.version_id ? "var(--track)" : cur ? "var(--accent)" : "var(--accent-mid)"}"></div>`; }).join("");
     const rows = vs.slice().reverse().map(v => `<tr class="${v.version_id === r.in_force ? "cur" : ""}"><td class="mono">${v.version_id ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.version_id)}</a>` : "not in force"}</td>
       <td>${fmt(v.from)}</td><td>${v.to.startsWith("2999") ? (v.from > TODAY ? "no end date yet" : "still in force") : fmt(v.to)}</td><td>${v.case_law || ""}</td></tr>`).join("");
-    const params = Object.values(r.parameters).map(p => `<div class="fig ok"><b>${esc(p.label)}</b>: <b>${esc(p.in_force)}</b> since ${esc(p.since)}
-        <div class="via">history: ${p.history.map(h => `${esc(h.display)} (${esc(h.from)}${h.to ? " → " + esc(h.to) : " →"})`).join(" · ")}</div>
-        ${p.evidence ? `<blockquote>“${esc(p.evidence.quote)}”</blockquote>` : ""}</div>`).join("") || `<p class="via">No figure extracted for this article on ${esc(r.date)}.</p>`;
-    $("#artout").innerHTML = `<div class="grid"><div class="card"><h2>Article ${esc(r.num)}: ${vs.length} versions; in force on ${esc(r.date)}: <span class="mono">${esc(r.in_force || "none")}</span></h2>
-        <div class="tl">${tl}</div><table><tr><th>Version</th><th>From</th><th>To</th><th>Decisions</th></tr>${rows}</table></div>
-      <div class="card"><h2>Figures in force on ${esc(r.date)}, with every value they held</h2>${params}</div></div>`;
+    const hl = (q, v) => { const t = esc(q), n = esc(v).replace(/\s*(€|%)$/, "").split(/\s+/).map(reEsc).join("\\s*");
+      return t.replace(new RegExp(`(^|[^\\d,])(${n}(?:\\s*(?:€|%|euros?))?)(?![\\d,]*\\d)`), "$1<mark>$2</mark>"); };
+    const params = Object.values(r.parameters).map(p => {
+      const now = p.history.findIndex(h => h.from <= r.date && (!h.to || h.to > r.date));
+      const steps = p.history.map((h, i) => `<li class="${i === now ? "now" : h.from > r.date ? "next" : ""}"><b>${esc(h.display)}</b><span>${fmt(h.from)}</span></li>`).join("");
+      return `<div class="hist"><div class="hist-v">${esc(p.in_force)}<span>since ${fmt(p.since)}</span></div>
+        <div><p>${p.evidence ? hl(p.evidence.quote, p.in_force) : esc(p.label)}</p>${p.history.length > 1 ? `<ol class="steps">${steps}</ol>` : ""}</div></div>`; }).join("")
+      || `<p class="via">No figure read in this article on ${fmt(r.date)}.</p>`;
+    const cur = vs.find(v => v.version_id && v.version_id === r.in_force);
+    $("#artout").innerHTML = `<div class="arthist"><h1 class="stage-h">Article ${esc(r.num)}</h1>
+        <p class="res-sub">${cur ? `In force on ${fmt(r.date)}, in its version of ${fmt(cur.from)}. <a href="${esc(cur.url)}" target="_blank" rel="noopener">Read it on Legifrance</a>` : `Not in force on ${fmt(r.date)}.`}</p>
+        ${params}
+        <details class="more"><summary>All ${vs.length} versions</summary><div class="tl">${tl}</div>
+          <table><tr><th>Version</th><th>From</th><th>To</th><th>Court decisions</th></tr>${rows}</table></details></div>`;
   } catch (e) { $("#artout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   $("#artbtn").disabled = false;
 };
@@ -760,127 +899,121 @@ function marked(sentence, figs) {
   return esc(sentence).replace(re, "<mark>$1</mark>");
 }
 
+const FUTURES = ["2027-01-01", "2028-01-01"];
 function setRef(on) {
-  REF = on || TODAY; $("#refdate").value = REF;
-  $$("[data-ref]").forEach(b => b.classList.toggle("on", (b.dataset.ref === "today" ? TODAY : b.dataset.ref) === REF));
-  $("#reviewon").classList.toggle("future", REF !== TODAY);
+  REF = on || TODAY;
+  const known = [TODAY, ...FUTURES], opts = known.includes(REF) ? known : [...known, REF];
+  $("#refsel").innerHTML = opts.map(d => `<option value="${d}" ${d === REF ? "selected" : ""}>${d === TODAY ? `today, ${fmt(d)}` : fmt(d)}</option>`).join("") + `<option value="other">another date…</option>`;
+  $("#refdate").hidden = true;
   $("#lawdate").innerHTML = REF === TODAY ? `Law in force on <b>${fmt(TODAY)}</b>` : `Reviewing against the law on <b>${fmt(REF)}</b>`;
-  loadLibrary();
+  return loadLibrary();
 }
-$("#refdate").onchange = () => setRef($("#refdate").value);
-$$("[data-ref]").forEach(b => b.onclick = () => setRef(b.dataset.ref === "today" ? TODAY : b.dataset.ref));
+$("#refsel").onchange = () => { if ($("#refsel").value !== "other") return setRef($("#refsel").value); $("#refdate").hidden = false; $("#refdate").value = REF; $("#refdate").focus(); };
+$("#refdate").onchange = () => { if ($("#refdate").value) setRef($("#refdate").value); };
 $("#search").oninput = () => { QUERY = $("#search").value.trim().toLowerCase(); renderList(); };
 
 async function loadLibrary(select) {
-  $("#doclist").innerHTML = `<p class="spin" style="padding:0 14px">${REF === TODAY ? "Reading the library from the graph…" : `Judging every citation against the law on ${fmt(REF)}…`}</p>`;
+  $("#doclist").innerHTML = `<p class="spin">${REF === TODAY ? "Reading the library from the graph…" : `Checking every citation against the law on ${fmt(REF)}…`}</p>`;
   try {
     const r = REF === TODAY ? await get("/api/library") : await get("/api/library/review?on=" + REF);
     DOCS = r.documents.sort((a, b) => (RANK[a.verdict] - RANK[b.verdict]) || (a.date < b.date ? 1 : -1));
-  } catch (e) { $("#doclist").innerHTML = `<p class="err" style="padding:0 14px">${esc(e.message)}</p>`; return; }
-  renderTiles(); renderList(); renderHome(); if (!$("#tab-letters").hidden) renderLetters();
-  const vis = visible();
-  showDoc(select || (vis.some(d => d.id === CUR) ? CUR : (vis[0] || DOCS[0] || {}).id));
+  } catch (e) { $("#doclist").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  renderList(); renderHome(); if (!$("#tab-letters").hidden) renderLetters();
+  if (select) showDoc(select); else if (!$("#docview").hidden) showDoc(CUR);
 }
-function renderTiles() {
-  const cs = DOCS.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
-  const when = REF === TODAY ? "today" : `on ${fmt(REF)}`;
-  const tile = (cls, v, num, label) => `<button class="tile ${cls} ${FILTER === v ? "on" : ""}" data-f="${v || ""}"><b>${num}</b><span>${label}</span></button>`;
-  $("#tiles").innerHTML = tile("", null, DOCS.length, `documents, ${cs.length} citations of the CGI`) +
-    tile("bad", "error_at_the_time", n("error_at_the_time"), "citations wrong on the date they apply to") +
-    tile("warn", "stale", n("stale"), `right then, out of date ${when}`) +
-    tile("ok", "current", n("current"), `still correct ${when}`);
-  $$(".tile").forEach(t => t.onclick = () => { FILTER = t.dataset.f && FILTER !== t.dataset.f ? t.dataset.f : null; renderTiles(); renderList();
-    const vis = visible(); if (vis.length && !vis.some(d => d.id === CUR)) showDoc(vis[0].id); });
+const dateWhy = (on, src) => dateRule(on, src) + (on > TODAY ? " That is still ahead, so this is the law as voted so far." : "");
+const dateRule = (on, src) => { const m = /^income of (\d{4}).*finance law for (\d{4})/.exec(src || "");
+  return m ? `${m[1]} income is taxed under the ${m[2]} finance law.` : (src || "").startsWith("tax year") ? `The paragraph is about ${on.slice(0, 4)}.`
+    : (src || "").startsWith("date stated") ? `The paragraph gives the date ${fmt(on)}.` : src === "document date" ? "The paragraph gives no date, so the document's own date applies." : "No date is given, so today's law applies."; };
+// What one citation needs, in the words of the list and of the document page.
+function issues(c) {
+  const art = esc(c.article), on = fmt(c.governing_date), then = REF === TODAY ? "today" : `on ${fmt(REF)}`, out = [];
+  if (!(c.figures || []).length && c.verdict === "error_at_the_time")
+    out.push({k: "bad", c, line: `Article ${art} was ${c.repealed_on ? `repealed on ${fmt(c.repealed_on)}` : "not in force"}`, head: `<span>Article ${art} ${c.repealed_on ? "was already repealed" : "was not in force"}</span>`,
+      body: `${c.repealed_on ? `It left the code on ${fmt(c.repealed_on)}. ` : ""}This paragraph applies to ${on}.`});
+  const say = v => isEn(c.sentence || "") ? enFig(v) : v;
+  for (const f0 of c.figures || []) {
+    const f = {...f0, value_then: say(f0.value_then), value_now: say(f0.value_now), changed_to: say(f0.changed_to), upcoming_to: say(f0.upcoming_to)};
+    const q = esc(f.quoted), num = v => isNum(v) && v !== f.quoted;
+    if (f.verdict === "error_at_the_time") {
+      const to = num(f.value_then) ? esc(f.value_then) : "";
+      out.push({k: "bad", c, f, line: to ? `${q} should be ${to}` : `${q} is not in article ${art}`, head: to ? `<del>${q}</del><i>→</i><ins>${to}</ins>` : `<del class="q">${q}</del>`,
+        body: `${dateWhy(c.governing_date, c.date_source)} ${to ? `On ${on}, article ${art} sets ${to}.` : `Article ${art} does not state this figure on ${on}.`}`});
+    } else if (f.verdict === "stale") {
+      const to = num(f.value_now) ? esc(f.value_now) : "", first = num(f.changed_to) && f.changed_to !== f.value_now ? ` It became ${esc(f.changed_to)} on ${fmt(f.changed_on)}, and is ${to} ${then}.` : f.changed_on ? ` It changed on ${fmt(f.changed_on)}.` : "";
+      out.push({k: "warn", c, f, line: to ? `${q} ${REF === TODAY ? "is now" : "becomes"} ${to}` : f.article_repealed_now ? `Article ${art} has been repealed since` : `${q} has left article ${art}`,
+        head: `<span>${q}</span><i>→</i><span class="since">${to || (f.article_repealed_now ? "article repealed" : "no longer stated")}</span>`, body: `Right on ${on}, the date it applies to.${first} Update it if you use this text again.`});
+    } else if (f.upcoming_on) {
+      const to = num(f.upcoming_to) ? esc(f.upcoming_to) : "";
+      out.push({k: "next", c, f, line: `${q} changes on ${fmt(f.upcoming_on)}`, head: `<span>${q}</span><i>→</i><span class="since">${to || "changes"}</span>`, body: `Right ${then}. The change is already voted, and applies from ${fmt(f.upcoming_on)}.`});
+    }
+  }
+  return out;
 }
-function visible() {
-  return DOCS.filter(d => (!FILTER || d.citations.some(c => c.verdict === FILTER)) &&
-    (!QUERY || [d.title, d.client, ...d.citations.map(c => "article " + c.article)].join(" ").toLowerCase().includes(QUERY)));
-}
+const ownNote = () => { const mine = DOCS.filter(d => d.own).length; return mine ? `${mine} of these ${mine > 1 ? "are" : "is"} yours, shown only in this browser. The others belong to an invented firm.` : "These belong to an invented firm. The documents you add are shown only in this browser."; };
+const GROUPS = [["error_at_the_time", () => "Wrong when written"], ["stale", () => REF === TODAY ? "Right then, out of date today" : `Right then, out of date on ${fmt(REF)}`], ["", () => "Correct"]];
+const docOf = d => d.client.startsWith("(") ? "Internal template" : d.client || "No client";
+const isDone = d => d.citations.length > 0 && d.citations.every(c => reviewed[rkey(d, c)]);
 function renderList() {
-  const ds = visible();
-  $("#doclist").innerHTML = ds.map(d => {
-    const total = d.citations.length, done = d.citations.filter(c => reviewed[rkey(d, c)]).length;
-    return `<div class="doc ${d.id === CUR ? "on" : ""}" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}</div>
-      <div class="s">${esc(d.client)} · ${esc(d.date)} · ${total} citation${total > 1 ? "s" : ""}</div>
-      <div style="margin-top:5px">${vbadge(d.verdict, REF)}${d.citations.some(c => (c.figures || []).some(f => f.upcoming_on)) ? ` <span class="badge b-warn">change voted</span>` : ""}</div>
-      <div class="bar" title="${done} of ${total} reviewed"><i style="width:${total ? 100 * done / total : 0}%"></i></div></div>`; }).join("")
-    || `<p class="empty">No document matches.</p>`;
-  $$(".doc").forEach(e => e.onclick = () => showDoc(e.dataset.id));
+  const ds = DOCS.filter(d => !QUERY || [d.title, d.client, ...d.citations.map(c => "article " + c.article)].join(" ").toLowerCase().includes(QUERY));
+  const off = DOCS.filter(d => d.verdict === "error_at_the_time" || d.verdict === "stale").length;
+  $("#libhead").textContent = !DOCS.length ? "The library is empty" : off ? `${off} of ${DOCS.length} documents need a look` : `All ${DOCS.length} documents are right`;
+  $("#doclist").innerHTML = GROUPS.map(([v, name]) => {
+    const g = ds.filter(d => v ? d.verdict === v : d.verdict !== "error_at_the_time" && d.verdict !== "stale");
+    return !g.length ? "" : `<h2 class="l-h">${name()} <span>${g.length}</span></h2>` + g.map(d => {
+      const all = d.citations.flatMap(issues), top = all.find(x => x.k === "bad") || all.find(x => x.k === "warn") || all[0], more = all.filter(x => x.k !== "next").length - 1;
+      return `<button class="l-row" data-id="${esc(d.id)}"><span class="l-t"><b>${esc(d.title)}</b><span>${esc(docOf(d))}, ${fmt(d.date)}${isDone(d) ? ", reviewed" : ""}${d.own ? `, <em>yours</em>` : ""}</span></span>
+        <span class="l-i ${top ? top.k : ""}">${top ? top.line : ""}${top && top.k !== "next" && more > 0 ? `<span>and ${more} more</span>` : ""}</span><i aria-hidden="true">›</i></button>`; }).join("");
+  }).join("") || `<p class="empty">${QUERY ? "No document matches." : "Check a document, then save it here."}</p>`;
+  $$(".l-row").forEach(e => e.onclick = () => showDoc(e.dataset.id));
+  $("#ownnote").textContent = ownNote();
 }
+function closeDoc() { $("#docview").hidden = true; $("#liblist").hidden = false; window.scrollTo({top: $("#liblist").dataset.y || 0}); }
 function showDoc(id) {
-  CUR = id; const d = DOCS.find(x => x.id === id);
-  $$(".doc").forEach(e => e.classList.toggle("on", e.dataset.id === id));
-  if (!d) { $("#docview").innerHTML = `<div class="card"><p class="empty">Select a document.</p></div>`; return; }
-  const lawCol = REF === TODAY ? "Law today" : `Law on ${fmt(REF)}`;
-  const cits = d.citations.map((c, i) => {
-    const figs = c.figures || [], key = rkey(d, c), done = !!reviewed[key];
-    const rows = figs.map(f => {
-      const today = f.verdict === "stale"
-        ? `<b style="color:var(--warn)">${esc(f.value_now || "not stated any more")}</b><div class="via">changed ${esc(f.changed_on || "")}${f.changed_to ? " to " + esc(f.changed_to) : ""}${f.changed_in_url ? ` · <a href="${f.changed_in_url}" target="_blank">${esc(f.changed_in)}</a>` : ""}</div>`
-        : f.verdict === "error_at_the_time" ? esc(f.value_now || "")
-        : f.upcoming_on ? `unchanged<div class="via" style="color:var(--warn)">voted: ${esc(f.upcoming_to || "changes")} from ${esc(f.upcoming_on)}${f.upcoming_in ? ` · <a href="https://www.legifrance.gouv.fr/codes/article_lc/${esc(f.upcoming_in)}" target="_blank">${esc(f.upcoming_in)}</a>` : ""}</div>` : "unchanged";
-      const then = f.verdict === "error_at_the_time"
-        ? `<b style="color:var(--bad)">${esc(f.value_then || "not in the text")}</b><div class="via">${esc(f.correction_then || "")}</div>` : esc(f.value_then || f.quoted);
-      return `<tr><td><b>${esc(f.quoted)}</b></td><td>${vbadge(f.verdict, REF)}</td><td>${then}</td><td>${today}</td></tr>`;
-    }).join("");
-    const sentence = c.sentence || c.cited_as || "";
-    const hasFix = figs.some(f => fixOf(f, c));
-    const reuse = figs.map(f => [f, reuseOf(f, c)]).filter(([, v]) => v);
-    return `<div class="cit ${done ? "done" : ""}" data-key="${esc(key)}">
-      <div class="top">${vbadge(c.verdict, REF)} <b>article ${esc(c.article)} CGI</b> <span class="via">read as of ${esc(c.governing_date)} — ${esc(c.date_source)}</span>
-        <label class="r noprint"><input type="checkbox" class="rv" ${done ? "checked" : ""}> reviewed</label></div>
-      <blockquote>${marked(sentence, figs)}</blockquote>
-      ${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}
-      ${reuse.length ? `<div class="via" style="color:var(--warn);margin-top:6px">Still right for the period it applies to (${esc(c.governing_date)}). Reusing it for a later period? ${reuse.map(([f, v]) => `“${esc(f.quoted)}” is now <b>${esc(v)}</b>`).join(", ")}.</div>` : ""}
-      ${hasFix ? `<div class="todo"><div class="lbl">Suggested correction · from ${esc(figs.map(f => fixOf(f, c)).find(Boolean).why)}</div>${redline(c)}
-          <div class="row noprint" style="margin-top:6px"><button class="go ghost sm cp" data-i="${i}">Copy corrected paragraph</button></div></div>` : ""}
-      ${figs.length ? `<table class="figs" style="margin-top:8px"><tr><th>Figure quoted</th><th>Verdict</th><th>Law on ${esc(c.governing_date)}</th><th>${esc(lawCol)}</th></tr>${rows}</table>` : ""}
-      <div class="meta">${c.version_then_url ? `<span>version applied: <a href="${c.version_then_url}" target="_blank">${esc(c.version_then)}</a></span>` : ""}
-        ${c.version_now_url ? `<span>version in force ${REF === TODAY ? "today" : "on " + fmt(REF)}: <a href="${c.version_now_url}" target="_blank">${esc(c.version_now)}</a></span>` : c.repealed_on || figs.some(f => f.article_repealed_now) ? `<span style="color:var(--bad)">no version in force ${REF === TODAY ? "today" : "on " + fmt(REF)}</span>` : ""}
-        <span class="noprint"><a class="impact" data-num="${esc(c.article)}" style="cursor:pointer">other documents citing art. ${esc(c.article)} →</a></span></div>
-      <div class="impactout"></div></div>`;
-  }).join("");
-  const total = d.citations.length, done = d.citations.filter(c => reviewed[rkey(d, c)]).length;
-  const fixes = d.citations.filter(c => (c.figures || []).some(f => fixOf(f, c))).length;
-  $("#docview").innerHTML = `<div class="card">
-    <div class="dochead"><div><h2 style="margin:0">${esc(d.client.startsWith("(") ? "internal template" : d.kind + " · " + d.client)} · dated ${esc(d.date)}</h2><h3>${esc(d.title)}</h3>
-        <div class="progress">${done} of ${total} citation${total > 1 ? "s" : ""} reviewed${fixes ? ` · ${fixes} with a suggested correction` : ""}</div></div>
-      <div class="row noprint">${fixes && d.text ? `<button class="go ghost sm" id="cpdoc">Copy corrected document</button>` : ""}<button class="go sm" onclick="window.print()">Export review (PDF)</button></div></div>
-    <p class="via" style="margin-top:10px;display:none"></p>
-    ${cits || "<p class='empty'>No CGI citation found.</p>"}</div>`;
-  $$("#docview .rv").forEach(cb => cb.onchange = () => {
-    const k = cb.closest(".cit").dataset.key; if (cb.checked) reviewed[k] = new Date().toISOString(); else delete reviewed[k];
-    saveReviewed(); cb.closest(".cit").classList.toggle("done", cb.checked); renderList(); showDoc(CUR);
-  });
-  $$("#docview .cp").forEach(b => b.onclick = () => { const c = d.citations[+b.dataset.i]; navigator.clipboard.writeText(corrected(c)); toast("Corrected paragraph copied"); });
-  const cpdoc = $("#cpdoc");
-  if (cpdoc) cpdoc.onclick = () => {
-    let text = d.text;
-    for (const c of d.citations) if (c.sentence && (c.figures || []).some(f => fixOf(f, c))) text = text.split(c.sentence).join(corrected(c));
-    navigator.clipboard.writeText(text); toast("Corrected document copied");
-  };
-  $$(".impact").forEach(a => a.onclick = async () => {
-    const out = a.closest(".cit").querySelector(".impactout"); out.innerHTML = `<p class="spin">Reading CITES backwards from the article…</p>`;
-    const r = await get("/api/library/impact/" + encodeURIComponent(a.dataset.num));
-    out.innerHTML = `<table style="margin-top:8px"><tr><th>Document</th><th>Read as of</th><th>Verdict</th><th>Versions since</th></tr>` + r.documents.map(x =>
-      `<tr><td><a style="cursor:pointer" data-open="${esc(x.document)}">${esc(x.title)}</a><div class="via">${esc(x.client)}</div></td><td>${esc(x.governing_date)}</td><td>${vbadge(x.verdict, TODAY)}</td><td>${x.versions_since.length}</td></tr>`).join("") + `</table>`;
-    $$("[data-open]", out).forEach(l => l.onclick = () => { showDoc(l.dataset.open); window.scrollTo({top: 0, behavior: "smooth"}); });
+  const d = DOCS.find(x => x.id === id); if (!d) return closeDoc();
+  if (!$("#liblist").hidden) $("#liblist").dataset.y = window.scrollY;
+  CUR = id; $("#liblist").hidden = true; $("#docview").hidden = false;
+  const all = d.citations.flatMap(issues), by = k => all.filter(x => x.k === k), done = isDone(d);
+  const link = c => { const u = c.version_then_url || c.version_now_url; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Read article ${esc(c.article)} on Legifrance</a>` : ""; };
+  const item = x => `<div class="todo"><div class="todo-h">${x.head}</div><p>${x.body.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")}</p>
+    <div class="todo-f">${link(x.c)}<a class="impact" role="button" tabindex="0" data-num="${esc(x.c.article)}">Other documents citing article ${esc(x.c.article)}</a></div><div class="impactout"></div></div>`;
+  const part = (k, h) => by(k).length ? `<h2 class="later-h">${h}</h2>${by(k).map(item).join("")}` : "";
+  const bad = by("bad").length, warn = by("warn").length, fine = d.citations.filter(c => !issues(c).length);
+  const figs = d.citations.flatMap(c => (c.figures || []).map(f => ({f, c})));
+  const paint = para => { const here = figs.filter(({c}) => c.sentence && (para.includes(c.sentence) || c.sentence.includes(para.trim()))), m = new Map(here.map(x => [esc(x.f.quoted), x.f])), keys = [...m.keys()].sort((a, b) => b.length - a.length);
+    return keys.length && para.trim() ? esc(para).replace(new RegExp("(?<![\\d,.])(" + keys.map(reEsc).join("|") + ")", "g"), q => { const f = m.get(q);
+      return f.verdict === "error_at_the_time" ? `<del>${q}</del>${isNum(f.value_then) && f.value_then !== f.quoted ? ` <ins>${esc(isEn(d.text) ? enFig(f.value_then) : f.value_then)}</ins>` : ""}` : `<span class="${f.verdict === "stale" ? "w" : "g"}">${q}</span>`; }) : esc(para); };
+  $("#docview").innerHTML = `<div class="result">
+    <button class="back" id="libback">‹ Documents</button>
+    <div class="res-top"><div><h1 class="stage-h">${esc(d.title)}</h1><p class="res-sub">${esc(docOf(d))}, written ${fmt(d.date)}. ${bad || warn ? [bad ? `${bad} thing${bad > 1 ? "s" : ""} to fix` : "", warn ? `${warn} changed since` : ""].filter(Boolean).join(", ") + "." : "Nothing to fix."}</p></div></div>
+    ${part("bad", "Wrong when written")}${part("warn", "Right then, changed since")}${part("next", "About to change")}
+    ${d.text ? `<div class="page"><div class="annot">${d.text.split("\n").map(paint).join("\n")}</div></div>` : ""}
+    <div class="row res-act noprint">${(bad || warn) && d.text ? `<button class="go big" id="docword">${warn && !bad ? "Update it in Word" : "Fix and update it in Word"}</button><button class="go ghost big" id="docletter">Write to the client</button>` : ""}
+      <button class="go ghost big" id="docdone">${done ? "Reviewed ✓" : "Mark as reviewed"}</button>${d.own ? `<button class="go ghost big" id="docgone">Remove</button>` : ""}</div>
+    ${fine.length ? `<details class="more"><summary>${fine.length} citation${fine.length > 1 ? "s" : ""} already correct</summary><ul>${fine.map(c => `<li>${(c.figures || []).map(f => `<b>${esc(f.quoted)}</b>, `).join("")}article ${esc(c.article)} on ${fmt(c.governing_date)}. ${link(c)}</li>`).join("")}</ul></details>` : ""}</div>`;
+  window.scrollTo({top: 0});
+  $("#libback").onclick = closeDoc;
+  $("#docdone").onclick = () => { for (const c of d.citations) if (done) delete reviewed[rkey(d, c)]; else reviewed[rkey(d, c)] = new Date().toISOString(); saveReviewed(); renderList(); showDoc(id); };
+  if ($("#docletter")) $("#docletter").onclick = () => { go("letters"); openLetter(id); };
+  if ($("#docword")) $("#docword").onclick = async e => { const b = e.target, label = b.textContent; b.disabled = true; b.textContent = "Writing the tracked changes…";
+    try { const r = await post("/api/check", {text: d.text, date: d.date}), update = r.findings.flatMap(f => f.figures || []).filter(x => x.later && x.later.to).map(x => x.id);
+      const w = await redlined(null, d.text, d.date, [], update); save(w.blob, outName(d.title)); toast(`${w.corrected} figure${w.corrected === 1 ? "" : "s"} corrected in the file`); } catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = label; };
+  if ($("#docgone")) $("#docgone").onclick = async () => { $("#docgone").disabled = true; const r = await fetch("/api/library/" + encodeURIComponent(id), {method: "DELETE"}); if (!r.ok) return toast("It could not be removed."); closeDoc(); toast("Removed from your workspace"); loadLibrary(); };
+  $$("#docview .impact").forEach(a => a.onclick = async () => {
+    const out = a.closest(".todo").querySelector(".impactout"); out.innerHTML = `<p class="spin">Following the article back to your documents…</p>`;
+    try { const r = await get("/api/library/impact/" + encodeURIComponent(a.dataset.num)), others = r.documents.filter(x => x.document !== id);
+      out.innerHTML = others.length ? `<ul class="plain">${others.map(x => `<li><a role="button" tabindex="0" data-open="${esc(x.document)}">${esc(x.title)}</a>, ${esc(x.client.replace(/[()]/g, ""))}</li>`).join("")}</ul>` : `<p class="via">No other document cites it.</p>`;
+      $$("[data-open]", out).forEach(l => l.onclick = () => showDoc(l.dataset.open));
+    } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   });
 }
-
-// changes and upcoming
-$("#chgbtn").onclick = () => showChanges($("#since").value.trim(), null, "#chgout");
-async function showChanges(since, until, target) {
-  $(target).innerHTML = `<p class="spin">Comparing each cited article's versions with the date…</p>`;
-  try {
-    const r = await get("/api/library/changes?since=" + encodeURIComponent(since) + (until ? "&until=" + until : ""));
-    $(target).innerHTML = r.changes.length ? r.changes.map(c => `<div class="chg"><b>article ${esc(c.article)} CGI</b>
-      ${c.repealed_on ? `<span class="badge b-bad">repealed on ${esc(c.repealed_on)}</span>` : ""}
-      ${c.new_versions.length ? `<div class="via">${c.new_versions.length} version${c.new_versions.length > 1 ? "s" : ""} from ${c.new_versions.map(v => `<a href="${v.url}" target="_blank">${esc(v.from)}</a>`).join(", ")}</div>` : ""}
-      <div class="via">touches: ${c.documents.map(x => `<a style="cursor:pointer" data-open="${esc(x.document)}">${esc(x.title)}</a>`).join(" · ")}</div></div>`).join("")
-      : `<p class="empty" style="padding:6px 0">No article the library cites changes in that period.</p>`;
-    $$("[data-open]", $(target)).forEach(a => a.onclick = () => { showDoc(a.dataset.open); window.scrollTo({top: 0, behavior: "smooth"}); });
-  } catch (e) { $(target).innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+// Changes already voted that will touch a document of the library.
+function renderFuture(changes) {
+  const rows = changes.filter(c => c.new_versions.length || c.repealed_on).map(c => ({c, on: c.repealed_on || c.new_versions.map(v => v.from).sort()[0]})).sort((a, b) => a.on < b.on ? -1 : 1);
+  $("#futout").innerHTML = !rows.length ? "" : `<h2 class="l-h">Already voted <span>${rows.length}</span></h2>` + rows.map(({c, on}) => `<p class="fut">Article ${esc(c.article)} changes on <b>${fmt(on)}</b>. It touches
+    ${c.documents.map(x => `<a role="button" tabindex="0" data-open="${esc(x.document)}">${esc(x.title)}</a>`).join(", ")}.</p>`).join("");
+  $$("#futout [data-open]").forEach(a => a.onclick = () => showDoc(a.dataset.open));
 }
 
 // export
@@ -899,66 +1032,57 @@ $("#csvbtn").onclick = () => {
   a.download = `citewatch-review-${REF}.csv`; a.click(); toast(`${lines.length - 1} findings exported`);
 };
 
-// add
-$("#ndate").value = TODAY;
-$("#addbtn").onclick = async () => {
-  const body = {title: $("#ntitle").value.trim(), client: $("#nclient").value.trim(), date: $("#ndate").value.trim(), kind: $("#nkind").value, text: $("#ntext").value};
-  if (!body.title || !body.date || !body.text.trim()) { $("#addout").innerHTML = `<p class="err">Title, date and text are required.</p>`; return; }
-  $("#addbtn").disabled = true; $("#addout").innerHTML = `<p class="spin">Checking each citation then and now, and storing it in the graph…</p>`;
-  try { const r = await post("/api/library", body); $("#addout").innerHTML = `<p class="hint">Added with ${r.citations.length} citation(s) in ${r.seconds}s.</p>`;
-    ["#ntitle", "#nclient", "#ntext"].forEach(s => $(s).value = ""); await loadLibrary(r.id); window.scrollTo({top: 0, behavior: "smooth"}); }
-  catch (e) { $("#addout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-  $("#addbtn").disabled = false;
-};
-
 // ---- Client letters -------------------------------------------------------------------------------
 const sent = JSON.parse(localStorage.getItem("asof-sent") || "{}");
 const frDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}).replace(/^1 /, "1er ") : "";
 const KIND_FR = {note: "note", memo: "note", "modèle": "modèle", template: "modèle", consultation: "consultation", courrier: "courrier", letter: "courrier"};
+const longDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) : "";
 function issueLines(d) {
-  const out = [], later = [];
+  const out = [], later = [], en = isEn(d.text || d.title), day = en ? longDate : frDate, v = x => en ? enFig(x) : x;
   for (const c of d.citations) {
-    const url = c.version_then_url || "";
+    const url = c.version_then_url || "", art = en ? `Article ${c.article} of the French Tax Code` : `Article ${c.article} du CGI`;
     if (!(c.figures || []).length && c.verdict === "error_at_the_time")
-      out.push(`- Article ${c.article} du CGI : cet article ${c.repealed_on ? `a été abrogé le ${frDate(c.repealed_on)}` : "n'était pas en vigueur"} et ne pouvait plus fonder ce passage à la date visée (${frDate(c.governing_date)}).`);
+      out.push(en ? `- ${art}: this article ${c.repealed_on ? `was repealed on ${day(c.repealed_on)}` : "was not in force"}, so it could no longer support this paragraph on ${day(c.governing_date)}.`
+        : `- ${art} : cet article ${c.repealed_on ? `a été abrogé le ${day(c.repealed_on)}` : "n'était pas en vigueur"} et ne pouvait plus fonder ce passage à la date visée (${day(c.governing_date)}).`);
     for (const f of c.figures || []) {
       if (f.verdict === "error_at_the_time")
-        out.push(`- Article ${c.article} du CGI : le document indique ${f.quoted} ; pour la période visée (${frDate(c.governing_date)}), le texte applicable prévoyait ${f.value_then || "une autre valeur"}.${url ? `\n  Texte applicable : ${url}` : ""}`);
+        out.push(en ? `- ${art}: the document says ${f.quoted}. For the period it covers, the law set ${v(f.value_then) || "another value"}.${url ? `\n  Official text: ${url}` : ""}`
+          : `- ${art} : le document indique ${f.quoted} ; pour la période visée (${day(c.governing_date)}), le texte applicable prévoyait ${f.value_then || "une autre valeur"}.${url ? `\n  Texte applicable : ${url}` : ""}`);
       else if (f.verdict === "stale")
-        later.push(`- Article ${c.article} du CGI : ${f.quoted} reste exact pour la période visée, mais ${f.changed_on ? `depuis le ${frDate(f.changed_on)} ` : ""}le texte prévoit ${f.value_now || "une autre valeur"}. À ne pas réutiliser pour une période ultérieure.${c.version_now_url ? `\n  Texte en vigueur : ${c.version_now_url}` : ""}`);
+        later.push(en ? `- ${art}: ${f.quoted} is still right for the period covered, but the law changed${f.changed_on ? ` on ${day(f.changed_on)}` : ""} and now sets ${v(f.value_now) || "another value"}. Please do not reuse it for a later period.${c.version_now_url ? `\n  Official text: ${c.version_now_url}` : ""}`
+          : `- ${art} : ${f.quoted} reste exact pour la période visée, mais ${f.changed_on ? `depuis le ${day(f.changed_on)} ` : ""}le texte prévoit ${f.value_now || "une autre valeur"}. À ne pas réutiliser pour une période ultérieure.${c.version_now_url ? `\n  Texte en vigueur : ${c.version_now_url}` : ""}`);
     }
   }
   return [...out, ...later];
 }
 function letterFor(d) {
-  const kind = KIND_FR[d.kind] || "document", lines = issueLines(d), internal = /mod[eè]le|interne/i.test(d.client + " " + d.kind);
+  const kind = KIND_FR[d.kind] || "document", lines = issueLines(d), internal = /mod[eè]le|interne|template|internal/i.test(d.client + " " + d.kind);
+  if (isEn(d.text || d.title)) return internal
+    ? `Subject: please update "${d.title}"\n\nInternal note. This template, dated ${longDate(d.date)}, needs an update before anyone uses it again:\n\n${lines.join("\n")}\n\nPlease correct it, and check what has been sent out on this basis since.`
+    : `Subject: an update to our ${d.kind} of ${longDate(d.date)}\n\nDear ${d.client || "client"},\n\nWe reviewed our ${d.kind} "${d.title}" of ${longDate(d.date)} against the current law. ${lines.length > 1 ? "These points need" : "One point needs"} an update:\n\n${lines.join("\n")}\n\nA corrected version is attached. We are happy to talk it through.\n\nKind regards,`;
   if (internal) return `Objet : mise à jour du ${kind} « ${d.title} »\n\nNote interne — le ${kind} daté du ${frDate(d.date)} doit être mis à jour avant toute nouvelle utilisation :\n\n${lines.join("\n")}\n\nMerci de corriger le modèle et de vérifier les documents envoyés depuis sur cette base.`;
   return `Objet : mise à jour de notre ${kind} du ${frDate(d.date)} — ${d.title}\n\n${d.client ? `À l'attention de ${d.client}\n\n` : ""}Madame, Monsieur,\n\nEn relisant notre ${kind} du ${frDate(d.date)}, nous avons relevé ${lines.length > 1 ? "des points qui appellent" : "un point qui appelle"} une mise à jour :\n\n${lines.join("\n")}\n\nNous vous adressons une version corrigée et restons à votre disposition pour en parler.\n\nBien cordialement,`;
 }
 function renderLetters() {
-  $("#letref").textContent = REF === TODAY ? "" : ` as of ${fmt(REF)}`;
-  if (!DOCS.length) { $("#letters").innerHTML = `<p class="spin">Reading the library…</p>`; return; }
-  const all = DOCS.filter(d => issueLines(d).length), show = all.filter(d => $("#showsent").checked || !sent[d.id + REF]);
-  const nsent = all.filter(d => sent[d.id + REF]).length;
-  $("#letcount").textContent = `${all.length} document${all.length > 1 ? "s" : ""} to write about · ${nsent} marked sent`;
-  $("#letters").innerHTML = show.map(d => `<div class="card letter ${sent[d.id + REF] ? "sent" : ""}" data-id="${esc(d.id)}">
-      <div class="dochead"><div><h2 style="margin:0">${esc(d.client || "no client")} · ${esc(d.kind)} of ${esc(d.date)}</h2><b>${esc(d.title)}</b></div>${vbadge(d.verdict, REF)}</div>
-      <textarea class="lt" style="margin-top:10px">${esc(letterFor(d))}</textarea>
-      <div class="row" style="margin-top:8px"><button class="go sm lcp">Copy</button><button class="go ghost sm lmail">Open in email</button>
-        <button class="go ghost sm lopen">See the review</button><div class="grow"></div>
-        <label class="via"><input type="checkbox" class="lsent" ${sent[d.id + REF] ? "checked" : ""}> sent</label></div></div>`).join("")
-    || `<p class="empty">Nothing to send: every document is right${REF === TODAY ? " today" : " on " + fmt(REF)}, or every letter is marked sent.</p>`;
-  $$(".letter").forEach(card => {
-    const id = card.dataset.id, ta = $(".lt", card);
+  if (!DOCS.length) return;
+  const all = DOCS.filter(d => issueLines(d).length), left = all.filter(d => !sent[d.id + REF]);
+  $("#lethead").textContent = left.length ? `${left.length} letter${left.length > 1 ? "s" : ""} to send` : "Every letter is sent";
+  $("#letters").innerHTML = [...left, ...all.filter(d => sent[d.id + REF])].map(d => `<details class="let" data-id="${esc(d.id)}"><summary><span class="l-t"><b>${esc(docOf(d))}</b><span>${esc(d.title)}</span></span>
+      <span class="l-i">${sent[d.id + REF] ? "Sent" : ""}</span><i aria-hidden="true">›</i></summary>
+      <textarea class="lt page" aria-label="Letter to ${esc(docOf(d))}">${esc(letterFor(d))}</textarea>
+      <div class="row res-act"><button class="go big lmail">Open in email</button><button class="go ghost big lcp">Copy</button><button class="go ghost big lsent">${sent[d.id + REF] ? "Mark as not sent" : "Mark as sent"}</button></div></details>`).join("")
+    || `<p class="empty">Nothing to send: every document is right${REF === TODAY ? " today" : " on " + fmt(REF)}.</p>`;
+  $$(".let").forEach(card => {
+    const id = card.dataset.id, ta = $(".lt", card), fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; };
+    card.ontoggle = () => { if (card.open) fit(); }; ta.oninput = fit;
     $(".lcp", card).onclick = () => { navigator.clipboard.writeText(ta.value); toast("Letter copied"); };
     $(".lmail", card).onclick = () => { const [subj, ...body] = ta.value.split("\n");
-      location.href = `mailto:?subject=${encodeURIComponent(subj.replace(/^Objet : /, ""))}&body=${encodeURIComponent(body.join("\n").trim())}`; };
-    $(".lopen", card).onclick = () => { go("library"); showDoc(id); };
-    $(".lsent", card).onchange = e => { if (e.target.checked) sent[id + REF] = new Date().toISOString(); else delete sent[id + REF];
+      location.href = `mailto:?subject=${encodeURIComponent(subj.replace(/^(Objet : |Subject: )/, ""))}&body=${encodeURIComponent(body.join("\n").trim())}`; };
+    $(".lsent", card).onclick = () => { if (!sent[id + REF]) sent[id + REF] = new Date().toISOString(); else delete sent[id + REF];
       localStorage.setItem("asof-sent", JSON.stringify(sent)); renderLetters(); };
   });
 }
-$("#showsent").onchange = renderLetters;
+function openLetter(id) { renderLetters(); const l = $$(".let").find(x => x.dataset.id === id); if (l) { l.open = true; l.scrollIntoView({block: "start"}); } }
 
 // ---- Start page ------------------------------------------------------------------------------------
 let NEXT = null;
@@ -977,13 +1101,13 @@ function tmState(d, on) {
   for (const c of d.citations) {
     if (c.verdict === "error_at_the_time" && !wrong) {
       const f = (c.figures || []).find(x => x.verdict === "error_at_the_time");
-      wrong = { s: "bad", t: f ? `${f.quoted} should have been ${f.value_then}` : `Article ${c.article} was already repealed when written` };
+      wrong = { s: "bad", t: f ? `${f.quoted} should have been ${isEn(c.sentence || "") ? enFig(f.value_then) : f.value_then}` : `Article ${c.article} was already repealed when written` };
     }
     for (const f of c.figures || []) {
       if (f.verdict === "error_at_the_time") continue;
       const ch = f.changed_on ? [f.changed_on, f.changed_to] : f.upcoming_on ? [f.upcoming_on, f.upcoming_to] : null;
       if (ch && ch[0] <= on && (!late || ch[0] < late.on))
-        late = { s: "warn", on: ch[0], t: `${f.quoted} ${ch[1] ? `became ${ch[1]}` : "left the law"} on ${fmt(ch[0])}` };
+        late = { s: "warn", on: ch[0], t: `${f.quoted} ${ch[1] ? `became ${isEn(c.sentence || "") ? enFig(ch[1]) : ch[1]}` : "left the law"} on ${fmt(ch[0])}` };
     }
   }
   return wrong || late || { s: "ok", t: "Correct" };
@@ -1015,12 +1139,12 @@ function timeMachine(docs) {
   draw();
 }
 const TASKS = {
-  memo: () => { go("check"); $("#doc").value = "Note — déduction forfaitaire pour frais professionnels, revenus de 2017\n\nPour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % pour frais professionnels est limitée à 12 183 € par salarié (article 83 du CGI).\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré."; $("#docd").value = "2018-03-20"; $("#checkbtn").click(); },
+  memo: () => { go("check"); $("#shelf [data-open]").click(); },
   docx: () => { go("check"); $("#drop").classList.add("over"); setTimeout(() => $("#drop").classList.remove("over"), 1500); },
   repealed: async () => { go("library"); if (REF !== TODAY) setRef(TODAY); await ready(); const d = DOCS.find(x => /TVA/.test(x.title)); if (d) showDoc(d.id); },
-  future: () => { go("library"); FILTER = "stale"; setRef("2028-01-01"); },
+  future: () => { go("library"); setRef("2028-01-01"); },
   letters: async () => { go("letters"); await ready(); renderLetters(); },
-  ask: () => { go("ask"); $("#q").value = "Quel est le plafond de l'avantage en impôt procuré par le quotient familial pour chaque demi-part ?"; $("#qd").value = "2012-12-31"; ask(); },
+  ask: () => { go("ask"); $("#q").value = "What was the cap on the family quotient benefit per half-share?"; $("#qd").value = "2012-12-31"; ask(); },
   history: () => { go("article"); $("#anum").value = "1647 B sexies"; $("#artbtn").click(); },
   export: async () => { await ready(); $("#csvbtn").click(); },
 };
@@ -1032,12 +1156,11 @@ $("#themebtn").onclick = () => { const t = document.documentElement.dataset.them
 paintTheme();
 
 setRef(TODAY);
-showChanges(TODAY, "2099-12-31", "#futout");
 get(`/api/library/changes?since=${TODAY}&until=2099-12-31`).then(r => {
   const all = r.changes.flatMap(c => c.new_versions.map(v => ({article: c.article, from: v.from, docs: c.documents.length}))).sort((a, b) => a.from < b.from ? -1 : 1);
-  NEXT = all[0] || null; renderHome();
+  NEXT = all[0] || null; renderHome(); renderFuture(r.changes);
 }).catch(() => {});
-go(location.hash.slice(1) || "home");
+if (location.hash === "#demo") TASKS.memo(); else go(location.hash.slice(1) || "home");
 
 </script>
 </body>

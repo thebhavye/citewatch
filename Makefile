@@ -5,12 +5,14 @@
 #   make eval     retrieval scores (free), then every condition through the LLM and the official scorer
 #   make library  file the demo document library (dated sources + CITES facts; no LLM)
 #   make app      the web app on http://127.0.0.1:8000
+#   make samples  write the Review page's sample Word files again (asof/static/samples)
+#   make test     check the Word output (no graph, no API)
 #   make posthoc  the parameter-index condition, built after reading the misses (reported apart)
 PY ?= python
 NS ?= cgi4
 CONDS ?= closed vec_static vec_all vec_date graph oracle
 
-.PHONY: up down load index eval retrieval answers posthoc results library app test
+.PHONY: up down load index eval retrieval answers posthoc results library app samples test
 
 up:
 	docker volume create asof-hydradb-store
@@ -49,5 +51,8 @@ library:
 app:
 	cd asof && $(PY) app.py
 
+samples:
+	cd asof && $(PY) sample_docs.py
+
 test:
-	cd asof && $(PY) checker.py ../work/docs/note_micro.txt 2024-01-15 $(NS)
+	cd asof && $(PY) test_redline.py

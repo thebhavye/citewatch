@@ -1,62 +1,75 @@
-# Citewatch — is what your firm wrote still the law?
+# Citewatch
 
-A French tax firm's files are full of CGI citations: client memos, opinion letters, engagement-letter templates,
-each quoting article numbers and the figures they set (a cap, a threshold, a rate). Two things go wrong with them, and
-both are about time:
+**Review a tax memo before it goes out.** Drop in the Word file. Citewatch checks every French tax figure against the law
+on the date it applies to, and gives you your own file back with each mistake corrected as a tracked change, and the law
+that proves it in the margin.
 
-1. **A paragraph about an earlier tax year must apply the law of that year.** A memo on 2017 income that quotes the
-   2016 cap is wrong, and it is the most common slip there is: last year's figure, copied.
-2. **A paragraph that was right goes stale.** The cap is revalued, the rate cut, the article repealed by a
-   recodification. Nobody re-reads 400 memos every January to find the ones that now quote an old figure.
+![A memo under review: two corrections, one question, one figure that has changed since](docs/review.png)
 
-Citewatch keeps the whole Code général des impôts as it stood on every day since 1990 — 3,696 articles, 20,571 dated
-versions, 9,951 figures with their value history — as one bitemporal graph in **SelfGraph on HydraDB**, and keeps the
-firm's documents in the same graph. For every citation it answers two questions, each with the path and the source:
+## The problem
 
-- **Was it right on the date it applies to?** The paragraph's date is read from the text (a date it states, a tax
-  year — income of year N is read under the finance law for N+1, as French practice does — else the document date).
-- **Is it still right today?** If not: since when, what it became, and which version changed it.
+French tax caps, rates and thresholds change almost every year, and memos get copied. Two things go wrong:
 
-And the reverse, which is what a partner actually asks the morning a finance law is published:
-**"article 197 just changed — which of our documents does that touch?"**
+1. **The wrong year's figure.** A memo on 2024 income must use the 2025 finance law. Last year's cap, copied over, is wrong.
+2. **A right figure that has gone stale.** The cap was right when the memo was written. Then someone reuses the memo.
 
-## What you see
+Nobody rechecks 400 old memos by hand when a finance law passes. Citewatch does.
 
-`make app` → <http://127.0.0.1:8000>
+## Try it in a minute
 
-![The start page](docs/home.png)
+`make app`, then open <http://127.0.0.1:8000>. You need no documents and no legal knowledge: the Review page has ready-made
+Word files to open or download, and a sentence to edit and check. <http://127.0.0.1:8000/#demo> opens the worked example,
+a memo to Ms Petit on her 2024 income:
 
-![The demo library through time: drag the date and see which files need correcting](docs/timeline.png)
-
-![The library review: 10 documents, 4 citations wrong when written, 5 out of date today](docs/library.png)
-
-![A checked memo: each figure judged at the date its paragraph applies to](docs/check.png)
-
-More: [client letters](docs/letters.png), [article history](docs/history.png).
-
-| Tab | What it does |
-|---|---|
-| **Library review** | Every document, ranked by what needs attention: *wrong when written*, *out of date today*, *still correct*. Open one: each citation with the paragraph highlighted, the figure, the law on the paragraph's date, the law today, the date and version that changed it, links to both Legifrance versions, and an "other documents citing this article" walk. *What changed since D* lists every cited article with a new version or a repeal, and the documents it touches; *Already voted, not yet in force* does the same for the versions the code already holds with a later start date, so a template can be fixed before the day it goes wrong. *Add a document* checks and files a new memo (~5 s); withdrawing it (`sources.retire`) retires its citations with it. *Export review* prints the review for the client file. |
-| Client letters | One editable draft per affected document: each figure to fix, the right value and its source. |
-| Ask the law | A question answered from the law in force on a date, each sentence cited `[n]` to a version, then the answer's own figures re-checked against the graph. |
-| Check a document | Paste a text or open a .docx: wrong figures are corrected in place, with the article that proves it. |
-| Article history | An article's version timeline and every figure's value history, with the sentence that states it. |
-
-The demo library (`python asof/demo_library.py`) is a fictional firm with real law: ten memos and templates, every
-article and figure as the official text stated it, four realistic mistakes planted on purpose. What Citewatch finds in it:
-
-| Document | Verdict | Why |
+| In the memo | What Citewatch says | Why |
 |---|---|---|
-| Template — VAT engagement letter, 2026-10-05 | wrong when written | cites art. 278, repealed on 2026-09-01 by the VAT recodification |
-| Note — professional expenses, 2017 income | wrong when written | 12 183 € is the 2016-income cap; 2017 income is taxed with 12 305 € |
-| Note — donations and family quotient, 2024 income | wrong when written | 1 678 € is the 2022-income family-quotient cap; 2024 income is taxed with 1 791 € (its 1 000 € donation limit was right, and is 2 000 € today) |
-| Consultation — farm losses, 2014 income | wrong when written | 107 718 € is a later year's threshold; for 2014 income it was 107 610 € |
-| Note — family quotient, 2014 income | out of date today | 1 508 € was right; it became 1 510 € on 2016-01-01, and is 1 807 € today |
-| Note — corporate tax, FY 2021 | out of date today | 26,5 % was right for 2021; 25 % since 2022-01-01 |
-| Consultation — donations, 2017 | out of date today | 531 € was right; it became 537 € on 2019-06-08, and is 2 000 € today |
-| Letter — non-resident withholding, 2021 | out of date today | 15 018 € was right; 17 122 € today |
-| Template — business-tax (CET) cap, 2026 | still correct, change voted | 1,531 % is right today; the graph already holds the voted versions: 1,438 % from 2028-01-01, 1,344 % from 2029-01-01 |
-| Template — home-employment credit, 2025 | still correct | 50 %, 12 000 €, +1 500 € |
+| €14,171 | **Correction:** €14,426 | 2024 income is taxed under the 2025 finance law. €14,171 was the cap a year earlier |
+| €1,678 | **Correction:** €1,791 | The same slip, two years back |
+| 45% | **Check this** | Article 1729 has never stated 45%. It states 40% and 80%. Citewatch asks instead of guessing |
+| €1,000 | **Changed since:** €2,000 | Right for this memo. One click updates it if you use the text again |
+| five others | verified | |
+
+## What you get
+
+**Review.** One Word file or a whole folder, or pasted text, in English or French.
+- Each finding sits beside the sentence it is about: the correction, what the rule is in plain words, every value the
+  figure has held, the sentence of the law in French with an English translation, and the official link.
+- Accept or reject each one. The Word file holds real tracked changes and margin comments, so you can do the same in Word.
+- **Update it:** a figure that has changed since is brought to today's law, as a tracked change.
+- Footnotes are read where their mark stands, because that is where lawyers put citations. Styles, tables and earlier
+  tracked changes stay as they were.
+- It never guesses. A figure is corrected only when the graph ties it to one parameter, or to the same sentence of the law
+  in another version. Anything else is a comment.
+
+**Documents.** Keep what you reviewed. The list says what was wrong when written, what has gone out of date, and which
+changes already voted will break a document next. Pick a future date to see the list as it will be. Draft the letter to the
+client. Each browser has a workspace of its own.
+
+![The documents, grouped by what they need](docs/documents.png)
+
+**The law.** Ask what the code said on any date, or see every figure an article has set and the day it changed.
+
+**What leaves the machine:** the review makes no AI call on your document. Only sentences of the published law are sent to a
+model, to translate them, and a translation whose figures differ from the French is thrown away. "The law" page sends the
+question you type.
+
+## The demo firm
+
+`python asof/demo_library.py` files ten documents of an invented firm. The law and every figure are real, except four
+mistakes planted on purpose. Citewatch finds all four, and the four figures that have gone out of date since:
+
+| Document | Finding | Why |
+|---|---|---|
+| Template: VAT engagement letter, 2026-10-05 | wrong when written | cites article 278, repealed on 2026-09-01 by the VAT recodification |
+| Note on employment expenses, 2017 income | wrong when written | €12,183 is the 2016-income cap; 2017 income is taxed with €12,305 |
+| Note on donations and the family quotient, 2024 income | wrong when written | €1,678 is the 2022-income cap; 2024 income is taxed with €1,791 |
+| Advice on farm losses, 2014 income | wrong when written | €107,718 is a later year's threshold; for 2014 income it was €107,610 |
+| Note on the family quotient, 2014 income | out of date today | €1,508 became €1,510 on 2016-01-01, and is €1,807 today |
+| Note on corporate income tax, 2021 | out of date today | 26.5% was right for 2021; 25% since 2022-01-01 |
+| Advice on charitable donations, 2017 | out of date today | €531 became €537 on 2019-06-08, and is €2,000 today |
+| Letter on non-resident withholding tax, 2021 | out of date today | €15,018 was right; €17,122 today |
+| Template: cap on local business tax, 2026 | right, change voted | 1.531% today; the graph already holds 1.438% from 2028-01-01 and 1.344% from 2029-01-01 |
+| Template: tax credit for home help, 2025 | right | 50%, €12,000, plus €1,500 per child |
 
 ## How the graph does it
 
@@ -66,14 +79,15 @@ article and figure as the official text stated it, four realistic mistakes plant
 | What a figure was on a date, and its whole history | `Article -HAS_PARAMETER-> Parameter -HAS_VALUE-> Value`, superseded the same way; `relations.list(include_invalidated=True)` gives the history, `relations.evidence` the sentence that states each value |
 | What the firm wrote | each document is a source: `insert.text(text, source_id="doc:…", event_time=doc date, replace_source=True, facts=…)`, so a revised memo retires the citations it dropped |
 | What each document relies on | `Document -CITES-> Article`, with the paragraph as evidence and the verdict, governing date and figures as properties |
-| The whole library in one read | `Library -HOLDS-> Document -CITES-> Article`: `neighbors(library, depth=2)` (0.1 s) |
+| The whole library in one read | `Library -HOLDS-> Document -CITES-> Article`: `neighbors(library, depth=2)` (0.1 s). Each visitor has a `Library` node of their own |
 | Impact of a change | `neighbors(article, direction="in", types=["CITES"])` — every document that cites it (0.3 s) |
 | Changes already voted | facts with a future `event_time` stay scheduled; `relations.list(include_invalidated=True, valid_from=…, valid_to=…)` returns the whole chain, past and voted |
 | Answers that cite their sources | retrieval returns version ids; `check_citations` on the generated answer; the checker re-reads each quoted figure as of the date |
 
 Everything is in `asof/`: `library.py` (documents, verdicts, impact), `checker.py` (citations and figures as of a date),
+`wording.py` (English and French documents), `translate.py` (the law in English, checked figure by figure),
 `graph_retriever.py` (retrieval for questions), `params.py` (figure extraction and the schema), `load.py` (loading the
-code), `app.py` + `static/index.html` (the app).
+code), `redline.py` (the Word file with its tracked changes and comments), `app.py` + `static/index.html` (the app).
 
 ## Benchmark: does the graph retrieve the right law for the date?
 
@@ -88,12 +102,14 @@ condition; the date comes from the question text, never from the gold labels.
 | Vector RAG over today's text | 0.5 % | 0 % | $0.0016 | 1.4 s |
 | Vector RAG over every version | 24.4 % | 10.0 % | $0.0017 | 1.4 s |
 | Vector RAG filtered to the question's date | 71.3 % | 63.2 % | $0.0016 | 1.7 s |
-| **Citewatch graph** | **97.6 %** [95 % CI 96.2–99.5] | **97.6 %** | **$0.0017** | 3.4 s |
+| **Citewatch graph** | **97.6 %** | **97.6 %** | **$0.0017** | 3.4 s |
 | Gold version handed to the model (ceiling) | 99.5 % | 100 % | $0.0006 | 0.8 s |
 
 What this does and does not show:
 
-- Citewatch beats the strongest vector-RAG baseline by 26 points at the same cost per question.
+- Citewatch beats the strongest vector-RAG baseline by 26 points at about the same cost per question, and is slower
+  (3.4 s against 1.7 s at the median). Question by question, it is right on 56 that the baseline gets wrong, and wrong
+  on 1 that the baseline gets right.
 - It **matches, not beats,** the benchmark paper's own end-to-end retriever (98.3 %, pooled over 11 models; not
   released, so we could not run it). Our baselines land where the paper's do (static RAG 0.5 % vs 2.7 %; gold-version
   ceiling 99.5 % vs 99.1 %).
@@ -117,13 +133,17 @@ Building a real product on SelfGraph surfaced limits; each is either fixed in Ci
 | checking a memo's figures | `check_citations` splits French space-grouped numbers (`1 500 €`) | hydra-db/selfgraph#1549 |
 | checking French answers | `check_citations` requires French function words and elisions as evidence | hydra-db/selfgraph#1550 |
 | listing namespaces on a 50k-entity store | `namespaces()` still times out after #1446 | hydra-db/selfgraph#1554 |
-| reading an article's version chain | every read without `as_of` loads every *scheduled* version in the namespace — the CGI holds ~750 laws already voted for 2027–2031 — so a 12-row `relations.list` took 7 s | hydra-db/selfgraph#1575; Citewatch caches the schedule between writes (`graph.py`): 7 s → 0.02 s |
+| reading an article's version chain | every read without `as_of` loads every *scheduled* version in the namespace — the CGI holds ~750 laws already voted for 2027–2031 — so a 12-row `relations.list` took 7 s | hydra-db/selfgraph#1575, fixed upstream in our hydra-db/selfgraph#1591 (merged); `graph.py` does the same for the pinned version: 7 s → 0.02 s |
 | replacing a source | HydraDB scans the whole label for `prop IN $list` with more than 3 values | worked around in `graph.py` (split into groups of 3) |
 | listing documents by type | `entities.list(type=…)` scans every entity (> 60 s at 50k) | designed around: the `Library -HOLDS->` hub is one indexed read |
 | testing the checker on real memos | "revenus de N" is taxed under the law of N+1; reading it at 31 Dec N marked wrong memos correct | fixed in `Checker.governing_date` (income-tax articles 1 A–204) |
 
 ## Limits that remain
 
+- Headers are not read in Word files, and only .docx opens (not .doc or PDF).
+- English memos are matched to the French text through a glossary of tax terms. A paragraph it cannot place is asked
+  about, not corrected.
+- A workspace is tied to a browser cookie. There are no accounts yet, so a firm would run its own copy.
 - The governing date is a rule, not legal judgment: a paragraph that states no date or year is read at the document
   date. Each verdict shows the date it used and why, so the reader can disagree.
 - 9,951 figures carry a value history; a figure no parameter names is matched by its sentence in the text, which can

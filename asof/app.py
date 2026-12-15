@@ -8,19 +8,28 @@ Legifrance links, the passages quoted), so a professional can check each answer 
 from __future__ import annotations
 
 import dataclasses
+import os
+import re
 import time
+import uuid
 from datetime import date as _date
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from fastapi import Cookie, FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from answer import LEGIFRANCE, AsOf
-from library import Library
+from library import MOST, Library
+from redline import NotWord, Word, from_text, key, places, redline
+from translate import all_english, english
+from wording import is_english
 
 app = FastAPI(title="Citewatch")
 STATIC = Path(__file__).parent / "static"
+app.mount("/samples", StaticFiles(directory=STATIC / "samples"), name="samples")
 engine: AsOf | None = None
 library: Library | None = None
 
@@ -45,26 +54,45 @@ def run(coro):
 
 
 class Doc(BaseModel):
-    title: str
-    text: str
+    title: str = Field(max_length=200)
+    text: str = Field(max_length=400_000)
     date: str
     client: str = ""
     kind: str = "note"
 
 
 class Ask(BaseModel):
-    question: str
+    question: str = Field(max_length=2_000)
     date: str | None = None
 
 
 class Check(BaseModel):
-    text: str
+    text: str = Field(max_length=400_000)
     date: str | None = None
+    skip: list[str] = []  # ids of the findings the reader rejected
+    update: list[str] = []  # ids of the figures to bring to today's law
+
+
+class Quote(BaseModel):
+    quote: str = Field(max_length=1_000)
+    version: str = Field(max_length=40)
+
+
+class Quotes(BaseModel):
+    quotes: list[Quote] = Field(max_length=40)
+
+
+def _owner(cw: str | None) -> str | None:
+    return cw if cw and re.fullmatch(r"[0-9a-f]{32}", cw) else None
 
 
 @app.get("/")
-def index():
-    return FileResponse(STATIC / "index.html")
+def index(cw: str | None = Cookie(default=None)):
+    """The app. Each browser gets a random id of its own, so the documents it keeps are shown to nobody else."""
+    page = FileResponse(STATIC / "index.html")
+    if _owner(cw) is None:
+        page.set_cookie("cw", uuid.uuid4().hex, max_age=31_536_000, httponly=True, samesite="lax")
+    return page
 
 
 @app.post("/api/ask")
@@ -78,15 +106,73 @@ def ask(req: Ask):
 def check(req: Check):
     e = get()
     t0 = time.perf_counter()
-    findings = e.gr._call(e.checker.check(e.gr.g, req.text, req.date or None))
+    findings = run(lib().check(req.text, req.date or None))
     out = []
     for f in findings:
-        d = dataclasses.asdict(f)
+        d = dataclasses.asdict(f) | {"id": key(f)}
+        for x in d["figures"]:
+            x["id"], x["at"] = key(f, x), places(req.text, f, x)
         if f.version:
             d["url"] = LEGIFRANCE.format(f.version["version_id"])
         d["case_law"] = [{"id": j, "url": f"https://www.legifrance.gouv.fr/juri/id/{j}"} for j in f.case_law]
         out.append(d)
-    return {"findings": out, "seconds": round(time.perf_counter() - t0, 2)}
+    return {"findings": out, "english": is_english(req.text), "seconds": round(time.perf_counter() - t0, 2)}
+
+
+WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def _word(data: bytes) -> Word:
+    try:
+        return Word(data)
+    except NotWord as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+async def _body(req: Request) -> bytes:
+    data = await req.body()
+    if len(data) > 25_000_000:
+        raise HTTPException(413, "The file is larger than 25 MB.")
+    return data
+
+
+@app.post("/api/read")
+async def read_file(req: Request):
+    """The text of a Word file as the check reads it, with each footnote where its mark stands, and its date."""
+    word = await run_in_threadpool(_word, await _body(req))
+    if not word.text.strip():
+        raise HTTPException(400, "This document has no text to check.")
+    return {"text": word.text, "created": word.created()}
+
+
+@app.post("/api/translate")
+def translate(req: Quotes):
+    """English for sentences of the law, and only of the law: a text no version on file states is not sent anywhere."""
+    around = {}
+    for q in req.quotes:
+        law, said = get().text.get(q.version, ""), q.quote.strip()
+        at = law.find(said.strip("…").strip())
+        if at >= 0 and len(said) > 10:
+            around[said] = law[max(0, at - 1200):at + len(said) + 200]
+    return {"english": all_english(list(around), around)}
+
+
+def _redlined(data: bytes, date: str | None, skip: list[str], update: list[str]) -> Response:
+    """The Word file with each wrong figure as a tracked change and the law that proves it in a margin comment."""
+    word = _word(data)
+    done = redline(word, run(lib().check(word.text, date or word.created())), set(skip), english, set(update))
+    return Response(word.save(), media_type=WORD, headers={f"X-{k.title()}": str(v) for k, v in done.items()})
+
+
+@app.post("/api/redline")
+async def redline_file(req: Request, date: str | None = None, skip: list[str] = Query(default=[]),
+                       update: list[str] = Query(default=[])):
+    return await run_in_threadpool(_redlined, await _body(req), date, skip, update)
+
+
+@app.post("/api/redline-text")
+def redline_text(req: Check):
+    return _redlined(from_text(req.text), req.date, req.skip, req.update)
 
 
 @app.get("/api/article/{num}")
@@ -116,9 +202,9 @@ def article(num: str, date: str | None = None):
 
 # ---- the firm's document library -----------------------------------------------------------------------------
 @app.get("/api/library")
-def library_list():
+def library_list(cw: str | None = Cookie(default=None)):
     t0 = time.perf_counter()
-    docs = run(lib().documents())
+    docs = run(lib().documents(_owner(cw)))
     for d in docs:
         for c in d["citations"]:
             for k in ("version_then", "version_now"):
@@ -146,30 +232,43 @@ def _links(docs):
 
 
 @app.get("/api/library/review")
-def library_review(on: str):
+def library_review(on: str, cw: str | None = Cookie(default=None)):
     """The whole library judged against the law in force on a chosen day instead of today."""
     try:
         _date.fromisoformat(on)
     except ValueError:
         raise HTTPException(400, "on must be a date, YYYY-MM-DD")
     t0 = time.perf_counter()
-    docs = _links(run(lib().review(on)))
+    docs = _links(run(lib().review(on, _owner(cw))))
     return {"on": on, "documents": docs, "seconds": round(time.perf_counter() - t0, 2)}
 
 
 @app.post("/api/library")
-def library_add(doc: Doc):
+def library_add(doc: Doc, cw: str | None = Cookie(default=None)):
+    owner = _owner(cw)
+    if owner is None:
+        raise HTTPException(400, "Reload the page first: your browser has no workspace yet.")
     if not doc.text.strip() or not doc.title.strip():
         raise HTTPException(400, "title and text are required")
+    if sum(d["own"] for d in run(lib().documents(owner))) >= MOST:
+        raise HTTPException(409, f"Your workspace is full ({MOST} documents). Remove one first.")
     t0 = time.perf_counter()
-    out = run(lib().add(doc.title.strip(), doc.text, doc.date, doc.client, doc.kind))
+    out = run(lib().add(doc.title.strip(), doc.text, doc.date, doc.client, doc.kind, owner))
     out["seconds"] = round(time.perf_counter() - t0, 2)
     return out
 
 
+@app.delete("/api/library/{did}")
+def library_remove(did: str, cw: str | None = Cookie(default=None)):
+    owner = _owner(cw)
+    if owner is None or not run(lib().remove(did, owner)):
+        raise HTTPException(404, "This document is not in your workspace.")
+    return {"removed": did}
+
+
 @app.get("/api/library/impact/{num}")
-def library_impact(num: str):
-    out = run(lib().affected_by(num))
+def library_impact(num: str, cw: str | None = Cookie(default=None)):
+    out = run(lib().affected_by(num, _owner(cw)))
     for d in out["documents"]:
         for v in d["versions_since"]:
             v["url"] = LEGIFRANCE.format(v["version_id"])
@@ -177,8 +276,8 @@ def library_impact(num: str):
 
 
 @app.get("/api/library/changes")
-def library_changes(since: str, until: str | None = None):
-    out = run(lib().changes(since, until))
+def library_changes(since: str, until: str | None = None, cw: str | None = Cookie(default=None)):
+    out = run(lib().changes(since, until, _owner(cw)))
     for c in out:
         for v in c["new_versions"]:
             v["url"] = LEGIFRANCE.format(v["version_id"])

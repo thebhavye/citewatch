@@ -1,0 +1,34 @@
+{
+ "-La retenue est calculée, selon un tarif correspondant à une durée d'un an, en appliquant à la fraction des sommes soumises à retenue qui excède 15 018 € le taux de :": {
+  "english": "The withholding tax is calculated, according to a scale corresponding to a duration of one year, by applying to the fraction of the sums subject to withholding tax which exceeds €15,018 the rate of:",
+  "plain": "Non-residents pay a higher rate of withholding tax only on the part of their French salary above this amount."
+ },
+ "1° des déficits provenant d'exploitations agricoles lorsque le total des revenus nets d'autres sources excède 107 610 € ;": {
+  "english": "1° of deficits originating from agricultural operations when the total of net incomes from other sources exceeds €107,610;",
+  "plain": "Someone with enough income from other work cannot use a farm's losses to lower their tax. This is where “enough” starts."
+ },
+ "Ces versements sont retenus dans la limite de 1 000 € à compter de l'imposition des revenus de l'année 2024.": {
+  "english": "These payments are capped at a limit of €1,000 starting with the taxation of income for the year 2024.",
+  "plain": "Gifts to charities that feed, house or care for people in need earn a bigger tax cut, up to this amount given in a year."
+ },
+ "Ces versements sont retenus dans la limite de 531 € à compter de l'imposition des revenus de l'année 2017.": {
+  "english": "These payments are capped at a limit of €531 starting from the taxation of income for the year 2017.",
+  "plain": "Gifts to charities that feed, house or care for people in need earn a bigger tax cut, up to this amount given in a year."
+ },
+ "Elle est limitée à 12 305 € pour l'imposition des rémunérations perçues en 2017 ;": {
+  "english": "It is capped at €12,305 for the taxation of compensation received in 2017;",
+  "plain": "Every employee may deduct a flat share of their pay for work expenses. This is the most anyone can deduct."
+ },
+ "Elle est limitée à 14 426 € pour l'imposition des rémunérations perçues en 2024 ;": {
+  "english": "It is limited to €14,426 for the taxation of remuneration received in 2024.",
+  "plain": "Every employee may deduct a flat share of their pay for work expenses. This is the most anyone can deduct."
+ },
+ "La réduction d'impôt résultant de l'application du quotient familial ne peut excéder 1 791 € par demi-part ou la moitié de cette somme par quart de part s'ajoutant à une part pour les contribuables célibataires, divorcés, veufs ou soumis à l'imposition distincte prévue au 4 de l'article 6 et à deux parts pour les…": {
+  "english": "The tax reduction resulting from the application of the family quotient cannot exceed €1,791 per half-share or half of this sum per quarter-share added to one share for single, divorced, widowed taxpayers or those subject to separate taxation provided for in 4 of article 6, and to two shares for...",
+  "plain": "Families pay less income tax for each child. This is the most that each half-share, usually one child, can save them."
+ },
+ "Le taux normal de l'impôt est fixé à 31 % pour les exercices ouverts à compter du 1er janvier 2019, à 28 % pour les exercices ouverts à compter du 1er janvier 2020 et à 26,5 % pour les exercices ouverts à compter du 1er janvier 2021.": {
+  "english": "The standard corporate income tax rate is set at 31% for financial years beginning on or after January 1, 2019, at 28% for financial years beginning on or after January 2020, and at 26.5% for financial years beginning on or after January 1, 2021.",
+  "plain": "This is the main tax rate on company profits in France."
+ }
+}

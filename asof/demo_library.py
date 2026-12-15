@@ -15,69 +15,59 @@ import json
 import time
 
 DOCS = [
-    {"title": "Consultation — dons aux associations", "client": "M. et Mme Arnaud", "date": "2018-02-12",
-     "kind": "consultation",
-     "text": """Consultation — réduction d'impôt pour dons, revenus de 2017
+    {"title": "Advice on charitable donations", "client": "Mr and Mrs Arnaud", "date": "2018-02-12", "kind": "advice",
+     "text": """Tax relief on donations, 2017 income
 
-Vous nous interrogez sur le traitement de vos dons au titre de l'année 2017. Les dons ouvrent droit à une réduction d'impôt sur le revenu égale à 66 % de leur montant, dans la limite de 20 % du revenu imposable (article 200 du CGI).
+You asked how your donations made in 2017 will be treated. Donations give a tax reduction of 66% of their amount, within a limit of 20% of taxable income (article 200 of the French Tax Code).
 
-Pour les versements aux organismes d'aide aux personnes en difficulté, au titre de l'année 2017, le taux est porté à 75 % et ces versements sont retenus dans la limite de 531 € (article 200 du CGI).
+Donations made in 2017 to organisations helping people in hardship qualify for a higher rate of 75%, up to €531 (article 200 of the French Tax Code).
 """},
-    {"title": "Note — frais professionnels des salariés", "client": "M. Barreau", "date": "2018-03-20",
-     "kind": "note",
-     "text": """Note — déduction forfaitaire pour frais professionnels, revenus de 2017
+    {"title": "Note on employment expenses", "client": "Mr Barreau", "date": "2018-03-20", "kind": "note",
+     "text": """Flat-rate deduction for employment expenses, 2017 income
 
-Pour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % pour frais professionnels est limitée à 12 183 € par salarié (article 83 du CGI).
+For the taxation of 2017 income, the flat-rate deduction of 10% for professional expenses is capped at €12,183 per employee (article 83 of the French Tax Code).
 """},  # planted mistake: 12 183 € is the cap for 2016 income; 2017 income is taxed with 12 305 € (copied last year's figure)
-    {"title": "Note — quotient familial et situation de famille", "client": "M. Durand", "date": "2015-03-02",
-     "kind": "note",
-     "text": """Note à l'attention de M. Durand — imposition des revenus de 2014
+    {"title": "Note on the family quotient", "client": "Mr Durand", "date": "2015-03-02", "kind": "note",
+     "text": """Family quotient, 2014 income
 
-Pour l'imposition des revenus de 2014, l'avantage résultant du quotient familial est plafonné à 1 508 € par demi-part (article 197 du CGI).
+For the taxation of 2014 income, the benefit of the family quotient is capped at €1,508 per half-share (article 197 of the French Tax Code).
 """},
-    {"title": "Consultation — déficits agricoles", "client": "EARL des Tilleuls", "date": "2015-03-10",
-     "kind": "consultation",
-     "text": """Consultation — imputation des déficits agricoles, exercice 2014
+    {"title": "Advice on farm losses", "client": "Tilleuls Farm", "date": "2015-03-10", "kind": "advice",
+     "text": """Offsetting farm losses, 2014 income
 
-Les déficits provenant d'exploitations agricoles ne sont pas imputables sur le revenu global lorsque le total des revenus nets d'autres sources excède 107 718 € (article 156 du CGI). Au titre de 2014, M. Leroy dépasse ce seuil.
-"""},  # planted mistake: 107 718 € is the threshold for a later year; for 2014 the text said 107 075 €
-    {"title": "Courrier — retenue à la source, non-résidents", "client": "Mme Kowalski", "date": "2022-01-24",
-     "kind": "courrier",
-     "text": """Courrier — salaires versés à une non-résidente, année 2021
+For 2014 income, farm losses cannot be set against overall income when the taxpayer's net income from other sources exceeds €107,718 (article 156 of the French Tax Code). Mr Leroy is above this threshold.
+"""},  # planted mistake: 107 718 € is the threshold for a later year; for 2014 income the text says 107 610 €
+    {"title": "Letter on non-resident withholding tax", "client": "Ms Kowalski", "date": "2022-01-24", "kind": "letter",
+     "text": """Salary paid to a non-resident, 2021
 
-Au titre de l'année 2021, la retenue à la source ne s'applique au taux de 20 % qu'à la fraction des sommes soumises à retenue qui excède 15 018 € (article 182 A du CGI).
+In 2021, the 20% withholding tax applies only to the part of the salary above €15,018 (article 182 A of the French Tax Code).
 """},
-    {"title": "Note — impôt sur les sociétés, exercice 2021", "client": "SAS Delta Logistique", "date": "2021-05-17",
-     "kind": "note",
-     "text": """Note — taux de l'impôt sur les sociétés, exercice 2021
+    {"title": "Note on corporate income tax", "client": "Delta Logistics", "date": "2021-05-17", "kind": "note",
+     "text": """Corporate income tax rate, financial year 2021
 
-Pour les exercices ouverts en 2021, le taux normal de l'impôt sur les sociétés est de 26,5 % (article 219 du CGI). Le régime des sociétés mères suppose de détenir au moins 5 % du capital (article 219 du CGI).
+For financial years opened in 2021, the standard rate of corporate income tax is 26.5% (article 219 of the French Tax Code). The participation exemption requires a holding of at least 5% of the share capital (article 219 of the French Tax Code).
 """},
-    {"title": "Modèle — lettre de mission TVA", "client": "(modèle interne)", "date": "2026-10-05",
-     "kind": "modèle",
-     "text": """Modèle de lettre de mission — obligations de TVA
+    {"title": "Template: VAT engagement letter", "client": "(internal)", "date": "2026-10-05", "kind": "template",
+     "text": """Engagement letter, VAT compliance
 
-Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 % (article 278 du CGI). Nous établirons vos déclarations sur cette base.
+The standard rate of VAT is 20% (article 278 of the French Tax Code). We will prepare your returns on this basis.
 """},  # planted mistake: written after article 278 was repealed by the VAT recodification (2026-09-01)
-    {"title": "Note — dons et quotient familial, revenus 2024", "client": "Mme Petit", "date": "2025-03-05",
-     "kind": "note",
-     "text": """Note — revenus de 2024
+    {"title": "Note on donations and the family quotient", "client": "Ms Petit", "date": "2025-03-05", "kind": "note",
+     "text": """Your 2024 income
 
-Au titre de l'année 2024, les versements aux organismes d'aide aux personnes en difficulté ouvrent droit à une réduction d'impôt de 75 %, retenus dans la limite de 1 000 € (article 200 du CGI).
+Donations made in 2024 to organisations helping people in hardship give a tax reduction of 75%, up to €1,000 (article 200 of the French Tax Code). This applies to your 2024 income.
 
-Le plafond de l'avantage procuré par le quotient familial est de 1 678 € par demi-part au titre de 2024 (article 197 du CGI).
+For your 2024 income, the benefit of the family quotient is capped at €1,678 per half-share (article 197 of the French Tax Code).
 """},  # planted mistake: 1 678 € is the 2022-income cap; 2024 income is taxed with 1 791 €
-    {"title": "Modèle — plafonnement de la CET", "client": "(modèle interne)", "date": "2026-06-15",
-     "kind": "modèle",
-     "text": """Modèle de note client — plafonnement de la contribution économique territoriale
+    {"title": "Template: cap on local business tax", "client": "(internal)", "date": "2026-06-15", "kind": "template",
+     "text": """Client note, cap on local business tax (CET)
 
-Le taux de plafonnement de la contribution économique territoriale est fixé à 1,531 % de la valeur ajoutée (article 1647 B sexies du CGI).
+Local business tax is capped at 1.531% of the added value of the business (article 1647 B sexies of the French Tax Code).
 """},  # correct today; the graph already holds the voted versions that lower it on 2028-01-01 and 2029-01-01
-    {"title": "Modèle — crédit d'impôt emploi à domicile", "client": "(modèle interne)", "date": "2025-11-03",
-     "kind": "modèle",
-     "text": """Modèle de note client — emploi d'un salarié à domicile
+    {"title": "Template: tax credit for home help", "client": "(internal)", "date": "2025-11-03", "kind": "template",
+     "text": """Client note, employing someone at home
 
-Les sommes versées pour l'emploi d'un salarié à domicile ouvrent droit à un crédit d'impôt égal à 50 % de leur montant, retenues dans la limite de 12 000 €, majorée de 1 500 € par enfant à charge (article 199 sexdecies du CGI).
+Employing someone at home gives a tax credit of 50% of the amounts paid, up to €12,000, plus €1,500 per dependent child (article 199 sexdecies of the French Tax Code).
 """},
 ]
 

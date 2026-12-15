@@ -21,16 +21,19 @@ document that relies on it; each comes with what changed after the date it appli
 """
 from __future__ import annotations
 
-import hashlib
 import asyncio
+import copy
+import hashlib
 import json
 import re
 import time
 from datetime import date as _date
 
-from checker import FIGURE, Checker, figures_in, norm_figure, paragraph
+from checker import FIGURE, Checker, figures_in, norm_figure, paragraph, place, same_figure, same_place
+from wording import amount, is_english
 
-LIBRARY = "library:main"
+LIBRARY = "library:main"  # the demo firm; a visitor's own documents hang from library:<their id>
+MOST = 40  # documents one visitor can keep
 VERDICTS = ("error_at_the_time", "stale", "current", "no_figure")
 FIG_KEYS = ("quoted", "verdict", "value_then", "value_now", "changed_on", "changed_to", "changed_in", "parameter",
             "correction_then", "article_repealed_now", "upcoming_on", "upcoming_to", "upcoming_in")
@@ -44,43 +47,6 @@ def worst(verdicts) -> str:
 def doc_id(title: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40]
     return f"{slug}-{hashlib.sha1(title.encode()).hexdigest()[:6]}"
-
-
-def _words(s: str) -> list[str]:
-    return re.findall(r"[a-zà-ÿ]+", s.lower())
-
-
-def _opening(text: str, pos: int) -> list[str]:
-    """The first words of the sentence that holds pos."""
-    start = max(text.rfind(". ", 0, pos), text.rfind(" ; ", 0, pos), text.rfind(" : ", 0, pos), text.rfind("\n", 0, pos))
-    return _words(text[start + 1:pos])[:8]
-
-
-def same_place(old: str, new: str, quoted: str) -> str | None:
-    """The figure that the text in force states where the old text stated `quoted`.
-
-    Two anchors from the old text: the last words before the figure (weighted by closeness) and the opening words
-    of its sentence, which survive a rewording such as "fixé à 31 % ... 28 % ... et à 26,5 %" becoming "fixé à 25 %".
-    The new text's figure of the same kind that matches either best wins; None below half a match.
-    """
-    val, kind = norm_figure(*FIGURE.match(quoted).group("num", "unit"))
-    at = next((m for m in FIGURE.finditer(old) if norm_figure(m["num"], m["unit"]) == (val, kind)), None)
-    if at is None:
-        return None
-    near = _words(old[max(0, at.start() - 160):at.start()])[-10:]
-    opening = _opening(old, at.start())
-    best, score = None, 0.0
-    for m in FIGURE.finditer(new):
-        if norm_figure(m["num"], m["unit"])[1] != kind:
-            continue
-        before = _words(new[max(0, m.start() - 160):m.start()])[-10:]
-        s_near = sum((i + 1) for i, w in enumerate(near) if w in before) / (sum(range(1, len(near) + 1)) or 1)
-        theirs = _opening(new, m.start())
-        s_open = (sum(a == b for a, b in zip(opening, theirs)) / len(opening)) if len(opening) >= 4 else 0.0
-        sc = max(s_near, s_open)
-        if sc > score:
-            best, score = m.group(0), sc
-    return best if score >= 0.5 else None
 
 
 def today() -> str:
@@ -99,26 +65,24 @@ class Library:
         text_figs = {(a, b) for a, b, _ in figures_in(version_text or "")}
         for it in items:
             if it["status"] == "not_in_force_text":
-                val, kind = norm_figure(*FIGURE.match(it["quoted"]).group("num", "unit"))
+                val, kind = amount(it["quoted"])
                 if (val, kind) in text_figs:
                     it.update(status="ok", in_force=it["quoted"], parameter=None)
         return items
 
-    async def analyse(self, text: str, doc_date: str, now: str | None = None) -> list[dict]:
+    async def analyse(self, text: str, doc_date: str, now: str | None = None, found=None) -> list[dict]:
         """Every citation in a document, with each figure judged then (its governing date) and now (today, or the
-        reference date `now`, so the library can be reviewed against the law as it will stand on a later day)."""
+        reference date `now`, so the library can be reviewed against the law as it will stand on a later day).
+        `found` takes findings already checked, so they are not checked twice."""
         now = now or today()
-        out, seen, nth = [], set(), {}
-        for f in await self.ck.check(self.g, text, doc_date):
-            pos = -1
-            for _ in range(nth.get(f.cited_as, 0) + 1):  # the k-th time this exact citation appears
-                pos = text.find(f.cited_as, pos + 1)
-            nth[f.cited_as] = nth.get(f.cited_as, 0) + 1
+        out, seen = [], set()
+        for f in found if found is not None else await self.ck.check(self.g, text, doc_date):
+            pos = f.pos
             key = (f.article, paragraph(text, pos)[0])
             if key in seen:  # the same article cited twice in one paragraph: its figures are already judged
                 continue
             seen.add(key)
-            cite = {"article": f.article, "cited_as": f.cited_as, "governing_date": f.governing_date,
+            cite = {"pos": pos, "article": f.article, "cited_as": f.cited_as, "governing_date": f.governing_date,
                     "date_source": f.date_source, "status_then": f.status, "version_then": f.version,
                     "path": f.path, "figures": []}
             cid = self.ck.num_to_cid.get(f.article)
@@ -128,7 +92,7 @@ class Library:
                 vid_now = await self.ck.in_force_graph(self.g, cid, now)
                 chain = await self.ck.chain(self.g, cid)
                 v_now = next((v for v in chain if v.version_id == vid_now), None)
-                quoted = [(*norm_figure(*FIGURE.match(x["quoted"]).group("num", "unit")), x["quoted"]) for x in f.figures]
+                quoted = [(*amount(x["quoted"]), x["quoted"]) for x in f.figures]
                 nows = await self._verdicts(cid, now, quoted, v_now.text if v_now else "")
                 cite["version_now"] = {"version_id": vid_now, "from": v_now.start if v_now else None}
                 v_then = next((v for v in chain if f.version and v.version_id == f.version["version_id"]), None)
@@ -146,7 +110,7 @@ class Library:
                         # the first later version that no longer states it there is when the document went stale
                         for v in chain:
                             if v.version_id and v.start > v_then.start and v.start <= now and \
-                                    same_place(v_then.text, v.text, then["quoted"]) != then["quoted"]:
+                                    not same_figure(same_place(v_then.text, v.text, then["quoted"]), then["quoted"]):
                                 nw["since"] = v.start
                                 nw["changed_to"] = same_place(v_then.text, v.text, then["quoted"])
                                 nw["changed_in"] = v.version_id
@@ -163,7 +127,7 @@ class Library:
                         for v in chain:
                             if v.version_id and v.start > now:
                                 there = same_place(v_now.text, v.text, then["quoted"])
-                                if there != then["quoted"]:
+                                if not same_figure(there, then["quoted"]):
                                     nw.update(upcoming_on=v.start, upcoming_to=there, upcoming_in=v.version_id)
                                     break
                             elif not v.version_id and v.start > now:
@@ -201,9 +165,68 @@ class Library:
             out.append(cite)
         return out
 
+    async def check(self, text: str, doc_date: str | None) -> list:
+        """The checker's findings, where each figure that was right and has changed since also says so in `later`."""
+        found = await self.ck.check(self.g, text, doc_date)
+        judged = {(c["article"], c["pos"]): c["figures"] for c in await self.analyse(text, doc_date, found=copy.deepcopy(found))}
+        for f in found:
+            for x, y in zip(f.figures, judged.get((f.article, f.pos), [])):
+                if x["status"] == "ok" and y["verdict"] == "stale" and y["value_now"] and y["changed_on"]:
+                    x["later"] = {"to": None if y["article_repealed_now"] else y["value_now"], "on": y["changed_on"]}
+                if x.get("replacement") or x.get("later"):
+                    x["trail"] = await self.trail(f, x)
+        return found
+
+    async def trail(self, f, x: dict) -> list[dict]:
+        """The values one figure of an article has held around a document's date, each with the day it started: the
+        article's IN_FORCE versions in order, read at the place in the text where the figure stands."""
+        chain = [v for v in await self.ck.chain(self.g, self.ck.num_to_cid[f.article]) if v.version_id and v.start <= today()]
+        i = next((k for k, v in enumerate(chain) if v.version_id == f.version["version_id"]), None)
+        want = x["in_force"] if x.get("replacement") else x["quoted"]
+        if i is None:
+            return []
+        home, said = chain[i].text, ((x.get("evidence") or {}).get("quote") or "").strip("… ")[:80]
+        near = home.find(said) if said else 0
+        spots = [m for m in FIGURE.finditer(home) if same_figure(m.group(0), want)]
+        if not spots:
+            return []
+        at = min(spots, key=lambda m: (m.start() < near, abs(m.start() - near)))
+
+        def value(v) -> str | None:
+            if v is chain[i]:
+                return at.group(0)
+            m, score = place(home, v.text, at.group(0), at)
+            return m.group(0) if m and score >= 0.6 else None
+
+        out: list[dict] = []
+        for step in (-1, 1):  # back to three earlier values, then on to today
+            k, seen, last = i + step, 0, at.group(0)
+            start = chain[i].start
+            while 0 <= k < len(chain) and seen < 3:
+                got = value(chain[k])
+                if got is None:
+                    break
+                if step < 0:
+                    if not same_figure(got, last):
+                        out.insert(0, {"value": last, "from": start})
+                        seen, last = seen + 1, got
+                    start = chain[k].start
+                elif not same_figure(got, last):
+                    out.append({"value": got, "from": chain[k].start})
+                    seen, last = seen + 1, got
+                k += step
+            if step < 0:
+                out.insert(0, {"value": last, "from": start})
+        day = f.governing_date
+        for k, h in enumerate(out):
+            h["value"] = " ".join(h["value"].split())
+            h["applies"] = h["from"] <= day and (k + 1 == len(out) or out[k + 1]["from"] > day)
+        return out
+
     # --- ingest -----------------------------------------------------------------------------------------
-    async def add(self, title: str, text: str, doc_date: str, client: str = "", kind: str = "note") -> dict:
-        did = doc_id(title)
+    async def add(self, title: str, text: str, doc_date: str, client: str = "", kind: str = "note",
+                  owner: str | None = None) -> dict:
+        did = doc_id(f"{title} {owner[:8]}" if owner else title)
         cites = await self.analyse(text, doc_date)
         ent = {"id": f"document:{did}", "type": "Document", "name": title,
                "properties": {"title": title, "client": client, "date": doc_date, "kind": kind, "text": text}}
@@ -227,17 +250,33 @@ class Library:
                                         "detail": json.dumps(detail, ensure_ascii=False)},
                          "evidence": [{"quote": c["sentence"][:500]} for c in cs[:3]]})
         t0 = time.perf_counter()
-        lib = {"id": LIBRARY, "type": "Library", "name": "Document library", "properties": {"firm": "Cabinet (demo)"}}
-        rels.append({"type": "HOLDS", "from_entity": LIBRARY, "to_entity": f"document:{did}", "event_time": doc_date})
+        root = f"library:{owner}" if owner else LIBRARY
+        lib = {"id": root, "type": "Library", "name": "Document library", "properties": {"firm": "Visitor" if owner else "Demo firm"}}
+        rels.append({"type": "HOLDS", "from_entity": root, "to_entity": f"document:{did}", "event_time": doc_date})
         await self.g.insert.text(text, source_id=f"doc:{did}", event_time=doc_date, replace_source=True,
                                  facts={"entities": [lib, ent], "relations": rels})
         return {"id": did, "title": title, "client": client, "date": doc_date, "citations": cites,
                 "stored": {"relations": len(rels), "seconds": round(time.perf_counter() - t0, 2)}}
 
     # --- read back ------------------------------------------------------------------------------------------
-    async def documents(self) -> list[dict]:
-        """The whole library in one graph read: Library -HOLDS-> Document -CITES-> Article, two hops out."""
-        nb = await self.g.neighbors(LIBRARY, depth=2, direction="out", types=["HOLDS", "CITES"])
+    async def remove(self, did: str, owner: str) -> bool:
+        """Withdraw a visitor's own document: its source is retired, and its citations with it."""
+        if not any(d["id"] == did for d in await self._held(f"library:{owner}", True)):
+            return False
+        await self.g.sources.retire(f"doc:{did}")
+        return True
+
+    async def documents(self, owner: str | None = None) -> list[dict]:
+        """The demo firm's documents and, for a visitor, their own."""
+        roots = [(LIBRARY, False), *([(f"library:{owner}", True)] if owner else [])]
+        found = await asyncio.gather(*(self._held(root, own) for root, own in roots))
+        return sorted((d for docs in found for d in docs), key=lambda d: d["date"] or "", reverse=True)
+
+    async def _held(self, root: str, own: bool) -> list[dict]:
+        """One library in one graph read: Library -HOLDS-> Document -CITES-> Article, two hops out."""
+        if own and await self.g.entities.get(root) is None:
+            return []
+        nb = await self.g.neighbors(root, depth=2, direction="out", types=["HOLDS", "CITES"])
         ents = {n.entity.id: n.entity for n in nb.neighbors}
         cites: dict[str, list[dict]] = {}
         for r in nb.relations:
@@ -250,17 +289,17 @@ class Library:
             if e is None:
                 continue
             cs = cites.get(e.id, [])
-            out.append({"id": e.id.split(":", 1)[1], "title": e.properties.get("title", e.name),
+            out.append({"id": e.id.split(":", 1)[1], "own": own, "title": e.properties.get("title", e.name),
                         "client": e.properties.get("client"), "date": e.properties.get("date"),
                         "kind": e.properties.get("kind"), "text": e.properties.get("text"), "citations": cs,
                         "counts": {v: sum(c["verdict"] == v for c in cs) for v in VERDICTS},
                         "verdict": worst(c["verdict"] for c in cs)})
-        return sorted(out, key=lambda d: d["date"] or "", reverse=True)
+        return out
 
-    async def review(self, on: str) -> list[dict]:
+    async def review(self, on: str, owner: str | None = None) -> list[dict]:
         """Every library document judged again against the law in force on `on` instead of today: what will be out
         of date that day. Read-only: nothing is stored."""
-        docs = [d for d in await self.documents() if d.get("text")]
+        docs = [d for d in await self.documents(owner) if d.get("text")]
         key = (on, tuple((d["id"], d["date"], hash(d["text"])) for d in docs))
         if key in self._reviews:  # the library and the law both unchanged since this date was last reviewed
             return self._reviews[key]
@@ -270,15 +309,15 @@ class Library:
         self._reviews[key] = out
         return out
 
-    async def document(self, did: str) -> dict | None:
+    async def document(self, did: str, owner: str | None = None) -> dict | None:
         """One document: its citations, and its own text read back from the source SelfGraph stored."""
-        d = next((x for x in await self.documents() if x["id"] == did), None)
+        d = next((x for x in await self.documents(owner) if x["id"] == did), None)
         if d:
             src = await self.g.sources.get(f"doc:{did}") if hasattr(self.g, "sources") else None
             d["text"] = getattr(src, "text", None) or getattr(src, "content", None)
         return d
 
-    async def affected_by(self, num: str) -> dict:
+    async def affected_by(self, num: str, owner: str | None = None) -> dict:
         """Every library document that cites an article, read backwards through CITES, with what changed since."""
         cid = self.ck.num_to_cid.get(num)
         if not cid:
@@ -286,10 +325,11 @@ class Library:
         nb = await self.g.neighbors(f"article:{cid.lower()}", depth=1, direction="in", types=["CITES"])
         ents = {n.entity.id: n.entity for n in nb.neighbors}
         chain = await self.ck.chain(self.g, cid)
+        seen = {d["id"] for d in await self.documents(owner)}  # never another visitor's
         docs = []
         for r in nb.relations:
             d = ents.get(r.from_entity)
-            if d is None:
+            if d is None or d.id.split(":", 1)[1] not in seen:
                 continue
             gd = r.properties.get("governing_date") or d.properties.get("date")
             later = [{"version_id": v.version_id, "from": v.start} for v in chain if v.version_id and v.start > gd]
@@ -301,11 +341,11 @@ class Library:
         return {"article": num, "cid": cid, "versions": len([v for v in chain if v.version_id]),
                 "documents": sorted(docs, key=lambda x: x["governing_date"] or "")}
 
-    async def changes(self, since: str, until: str | None = None) -> list[dict]:
+    async def changes(self, since: str, until: str | None = None, owner: str | None = None) -> list[dict]:
         """Articles the library cites that got a new version in (since, until], with the documents each affects."""
         until = until or today()
         cited: dict[str, list[dict]] = {}
-        for d in await self.documents():
+        for d in await self.documents(owner):
             for c in d["citations"]:
                 docs = cited.setdefault(c["article"], [])
                 if all(x["document"] != d["id"] for x in docs):

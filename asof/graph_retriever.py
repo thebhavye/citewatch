@@ -23,6 +23,7 @@ import time
 
 import numpy as np
 
+from checker import display
 from common import embed, load_corpus
 from graph import connect
 from params import SCHEMA
@@ -103,7 +104,7 @@ class GraphRetriever:
             if r.type == "HAS_VALUE" and r.from_entity in ents and r.to_entity in ents:
                 v = ents[r.to_entity]
                 if not v.properties.get("absent"):
-                    out.append({"parameter": ents[r.from_entity].name, "value": v.properties.get("display", v.name),
+                    out.append({"parameter": ents[r.from_entity].name, "value": display(v.properties, v.name),
                                 "relation": r.id})
         return out
 

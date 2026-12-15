@@ -42,7 +42,8 @@ def fold(word: str) -> str:
 
 
 def show(value: float, kind: str) -> str:
-    v = f"{value:,.2f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")
+    """A value as the law writes it, every decimal kept: 1,531 %, never 1,53 %."""
+    v = f"{value:,.6f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")
     return f"{v} {UNITS[kind]}"
 
 
