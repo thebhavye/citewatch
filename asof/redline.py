@@ -65,7 +65,8 @@ class Word:
     `spans` maps it back to the file: each stretch of text with the paragraph that holds it, where it starts in that
     paragraph, and, for the text of a footnote, the body paragraph and run that carry its mark."""
 
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes, day: str | None = None):
+        self.day = day
         try:
             z = zipfile.ZipFile(io.BytesIO(data))
             if sum(i.file_size for i in z.infolist()) > 4 * MAX_XML or z.getinfo("word/document.xml").file_size > MAX_XML:
@@ -129,6 +130,8 @@ class Word:
 
     def created(self) -> str | None:
         """The day the file says it was written, from its own properties."""
+        if self.day:
+            return self.day
         m = re.search(rb"<dcterms:created[^>]*>(\d{4}-\d{2}-\d{2})", self.parts.get("docProps/core.xml", b""))
         return m.group(1).decode() if m else None
 

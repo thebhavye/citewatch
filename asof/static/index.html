@@ -287,6 +287,8 @@
   .cd .plain-w { color: var(--ink); font-weight: 500; margin-bottom: 8px; } .l-t em { font-style: normal; color: var(--accent); }
   .pg .m.later ins, .pg .m.later[data-done="no"] ins { display: none; } .pg .m.later del { text-decoration: none; background: none; color: inherit; padding: 0; } .pg .m.later[data-done="yes"] { border-color: transparent; } .pg .m.later[data-done="yes"] ins { display: inline; } .pg .m.later[data-done="yes"] del { display: none; }
   @media (max-width: 700px) { .one { grid-template-columns: 1fr; } }
+  .who { justify-content: flex-start; margin: 0 0 24px; } .demo-note { background: var(--soft); border-radius: 10px; padding: 14px 18px; margin: 0 0 28px; color: var(--ink2); }
+  .hero-drop { width: min(720px, 100%); background: var(--panel); } .hero-drop:hover { border-color: var(--accent); }
   .hero-line2 { font: 400 clamp(38px, 4.6vw, 68px)/1.12 var(--serif); letter-spacing: -.015em; margin: 0 0 24px; }
   .steps4 { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 72px; } .steps4 > li { counter-increment: s; }
   .steps4 > li > b { font: 600 18px/1.4 var(--sans); } .steps4 > li > b::before { content: counter(s) ". "; color: var(--accent); } .steps4 > li > span { color: var(--muted); font-size: 17px; }
@@ -324,6 +326,12 @@
   .trail .on b { color: var(--ok); font-weight: 700; } .trail .on::before { background: var(--ok); } .trail .was b { color: var(--bad); } .trail .was::before { background: var(--bad); }
   .law { margin-top: 14px; font-size: 16px; } .law summary { cursor: pointer; color: var(--accent); } .law blockquote { font: 400 16px/1.6 var(--serif); }
   .law cite { display: block; font: 400 14px/1.5 var(--sans); color: var(--muted); margin-top: 6px; }
+  .walk { list-style: none; margin: 14px 0 12px; padding: 0; } .walk li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.45; }
+  .walk li:not(.e)::before { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); } .walk b { font-weight: 600; } .walk li > span { display: block; color: var(--muted); font-size: 15px; }
+  .walk .e { min-height: 34px; padding-top: 5px; padding-bottom: 5px; } .walk .e::before { content: ""; position: absolute; left: 7px; top: -14px; bottom: -6px; border-left: 2px solid var(--line2); } .walk .e span { font-style: italic; }
+  .walk .ok b { color: var(--ok); font-size: 19px; } .walk li.ok::before { background: var(--ok); border-color: var(--ok); } .walk .bad b { color: var(--bad); } .walk li.bad::before { background: var(--bad); border-color: var(--bad); }
+  .vs { display: flex; gap: 2px; margin: 8px 0 2px 26px; height: 16px; } .vs i { flex: 1; min-width: 1px; background: var(--line2); border-radius: 1px; } .vs .on { background: var(--ok); flex: 2 0 6px; transform: scaleY(1.35); } .vs .none { background: none; border: 1px solid var(--line2); }
+  .gr code { display: block; font: 400 13px/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; background: var(--soft); border-radius: 6px; padding: 8px 10px; }
   .law mark { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
   .cd-f { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 16px; } .cd-f a { margin-left: auto; }
   .cd-f button { font: inherit; font-weight: 500; border: 1px solid var(--line2); background: none; color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; } .cd-f button:hover { border-color: var(--accent); }
@@ -414,9 +422,10 @@
   <section id="tab-home">
     <div class="hero">
       <h1 class="hero-line2">One old figure in a memo,<br>and your client pays the wrong tax.</h1>
-      <p class="hero-sub">French tax caps change every year, and memos get copied. Citewatch checks every figure against the law on the date it applies to, and gives you your Word file back with each mistake corrected.</p>
-      <div class="row hero-cta"><button class="go big" data-task="memo">See it on a real example</button>
-        <button class="go ghost big" data-go="check">Review a document</button></div>
+      <p class="hero-sub">French tax caps change every year, and memos get copied. Citewatch checks every figure against the law on the date it applies to, and gives you a Word file back with each mistake corrected.</p>
+      <label class="drop hero-drop" id="homedrop"><input type="file" id="homefile" accept=".docx,.pdf,.odt,.rtf,.html,.htm,.txt,.md" multiple hidden>
+        <b>Drop your document here</b><span>or click to choose it. Word, PDF, OpenDocument, RTF or text, one file or many.</span></label>
+      <p class="try">No document at hand? <button class="linkbtn" data-task="memo">See it on a real example</button> or <button class="linkbtn" data-go="check">pick another sample</button>.</p>
     </div>
 
     <div id="start" class="band story">
@@ -456,6 +465,8 @@
 
   <section id="tab-library" hidden>
     <div class="result wide" id="liblist">
+      <div class="sub who"><button id="whomine">Your documents</button><button id="whodemo">Example firm</button></div>
+      <p class="demo-note" id="demonote">This is an example, so you can see a full library at work. The firm and its clients are invented, the law is real, and the mistakes were planted on purpose.</p>
       <div class="res-top"><div><h1 class="stage-h" id="libhead">Reading the library…</h1>
         <p class="res-sub">Checked against the law on
           <select id="refsel" aria-label="Date of the law"></select><input class="d" id="refdate" type="date" aria-label="Another date" hidden></p></div>
@@ -463,7 +474,7 @@
       <input id="search" type="search" aria-label="Search the library" placeholder="Search a client, a title or an article">
       <div id="doclist"><p class="spin">Reading the library from the graph…</p></div>
       <div id="futout"></div>
-      <p class="lib-foot" id="ownnote"></p><p class="lib-foot"><a id="csvbtn" role="button" tabindex="0">Export every finding as a spreadsheet</a></p>
+      <p class="lib-foot"><a id="csvbtn" role="button" tabindex="0">Export every finding as a spreadsheet</a></p>
     </div>
     <div id="docview" hidden></div>
   </section>
@@ -496,10 +507,10 @@
 
   <section id="tab-check" hidden>
     <div class="stage" id="stage">
-      <h1 class="stage-h">Review a memo before it goes out</h1>
-      <p class="stage-sub">Every French tax figure is checked against the law on the date it applies to. You get your own Word file back, with each correction tracked and the proof in the margin.</p>
-      <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.txt,.md,text/plain" multiple hidden>
-        <b>Drop a Word file here</b><span>or a whole folder’s worth, or click to choose</span></label>
+      <h1 class="stage-h">Review your document</h1>
+      <p class="stage-sub">Every French tax figure is checked against the law on the date it applies to. You get a Word file back, with each correction tracked and the proof in the margin.</p>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.pdf,.odt,.rtf,.html,.htm,.txt,.md" multiple hidden>
+        <b>Drop your document here</b><span>or click to choose it. Word, PDF, OpenDocument, RTF or text, one file or many.</span></label>
       <h2 class="l-h">No document at hand? Open one of these</h2>
       <p class="hint" style="margin:0 0 6px">Written by an invented law firm. The law and every figure are real.</p>
       <div id="shelf"></div>
@@ -645,13 +656,12 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 let CHECKED = null, SOURCE = null;
 // The Word file back, with tracked changes: the user's own file when one was dropped, else the pasted text as a new one.
 async function redlined(file, text, date, skip = [], update = []) {
-  const word = file && /\.docx$/i.test(file.name);
-  const r = word ? await fetch("/api/redline?" + new URLSearchParams([...(date ? [["date", date]] : []), ...skip.map(s => ["skip", s]), ...update.map(s => ["update", s])]), {method: "POST", body: file})
+  const r = file ? await fetch("/api/redline?" + new URLSearchParams([...(date ? [["date", date]] : []), ...skip.map(s => ["skip", s]), ...update.map(s => ["update", s])]), {method: "POST", body: file})
     : await fetch("/api/redline-text", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text, date, skip, update})});
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "The file could not be written.");
   return {blob: await r.blob(), corrected: +r.headers.get("X-Corrected"), questioned: +r.headers.get("X-Questioned"), changed: +r.headers.get("X-Changed")};
 }
-const outName = n => n.replace(/\.(docx|txt|md)$/i, "").replace(/[\\/:*?"<>|]/g, "-").trim() + " (checked).docx";
+const outName = n => n.replace(/\.(docx|pdf|odt|rtf|html?|txt|md)$/i, "").replace(/[\\/:*?"<>|]/g, "-").trim() + " (checked).docx";
 function save(blob, name) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
@@ -709,6 +719,20 @@ function pageOf(text, r, cards) {
 const trailOf = (c, say) => { const tr = c.x && c.x.trail; if (!tr || tr.length < 2) return "";
   const q = c.x.quoted.replace(/\D/g, ""); return `<ol class="trail">${tr.map(h => { const v = say(h.value), was = c.kind === "fix" && v.replace(/\D/g, "") === q;
     return `<li class="${h.applies ? "on" : was ? "was" : ""}"><b>${esc(v)}</b><span>${h.from.slice(0, 4)}</span></li>`; }).join("")}</ol>`; };
+// The walk through the graph behind one finding: the citation, the article, the version in force that day, the figure.
+function graphOf(c, say) {
+  const f = c.f, x = c.x, vs = f.chain || []; if (!vs.length) return "";
+  const cid = (/\((LEGIARTI\d+)\)/.exec((f.path || [])[0] || "") || [])[1] || "", law = vs.filter(v => v.version_id), on = fmt(f.governing_date);
+  const strip = `<div class="vs" aria-hidden="true">${vs.map(v => `<i class="${f.version && v.version_id === f.version.version_id ? "on" : v.version_id ? "" : "none"}" title="${v.version_id ? "" : "not in force, "}from ${fmt(v.from)}"></i>`).join("")}</div>`;
+  const node = (b, s, k = "") => `<li class="${k}"><b>${b}</b>${s ? `<span>${s}</span>` : ""}</li>`, edge = s => `<li class="e"><span>${s}</span></li>`;
+  const end = !f.version ? node("No version in force that day", "", "bad") : c.kind === "fix" ? node(esc(x.replacement), "what the memo should say", "ok") : c.kind === "later" ? node(esc(x.quoted), `right that day${x.later.to ? `, ${esc(say(x.later.to))} since ${fmt(x.later.on)}` : ""}`, "ok")
+    : node(`No ${x ? esc(x.quoted) : "such figure"}`, "in this version, nor in any other", "bad");
+  return `<details class="law gr"><summary>See how the graph found it</summary><ol class="walk">
+    ${node("Your document", x ? `says ${esc(x.quoted)}` : `cites article ${esc(f.article)}`)}${edge("cites")}
+    ${node(`Article ${esc(f.article)}`, `${law.length} dated version${law.length > 1 ? "s" : ""} in the graph`)}${strip}
+    ${f.version ? `${edge(`in force on ${on}`)}${node(`The version of ${fmt(f.version.from)}`, f.version.to.startsWith("2999") ? "still in force" : `replaced on ${fmt(f.version.to)}`)}${edge(x && x.parameter ? "sets a figure, whose value that day is" : "states")}` : edge(`on ${on}`)}${end}</ol>
+    ${cid ? `<code>graph.neighbors("article:${cid.toLowerCase()}", types=["IN_FORCE"], as_of="${f.governing_date}")</code>` : ""}</details>`;
+}
 const DECIDE = {fix: ["Accept", "Reject"], ask: ["Add a comment", "Skip"], later: ["Update it", "Leave it"]};
 
 $("#checkbtn").onclick = () => { const text = $("#doc").value.trim(); if (!text) return $("#doc").focus(); SOURCE = null; review(text, $("#docd").value.trim() || null, null); };
@@ -730,7 +754,7 @@ async function review(text, date, file) {
     <div class="rv-main"><div class="pg">${pageOf(text, r, cards)}</div>
       <div class="rv-cards">${cards.map(c => `<article class="cd ${c.kind}" data-c="${esc(c.id)}"><div class="cd-l">${c.label}</div><h3>${c.head}</h3>
         <p class="plain-w" hidden></p><p>${nb(`${c.why} ${c.text}`)}</p>${trailOf(c, say)}
-        ${c.fr ? `<details class="law"><summary>Read the law</summary><blockquote lang="fr">${inQuote(c.fr, c.marks || [])}</blockquote><blockquote class="tr" data-fr="${esc(c.fr)}" hidden></blockquote></details>` : ""}
+        ${c.fr ? `<details class="law"><summary>Read the law</summary><blockquote lang="fr">${inQuote(c.fr, c.marks || [])}</blockquote><blockquote class="tr" data-fr="${esc(c.fr)}" hidden></blockquote></details>` : ""}${graphOf(c, say)}
         <div class="cd-f">${c.silent ? "" : `<button data-v="yes">${DECIDE[c.kind][0]}</button><button data-v="no">${DECIDE[c.kind][1]}</button>`}${c.f.url ? `<a href="${esc(c.f.url)}" target="_blank" rel="noopener">Legifrance</a>` : ""}</div></article>`).join("")
         || `<article class="cd"><h3>Nothing to fix</h3><p>Every figure matches the law on the date it applies to.</p></article>`}</div></div>
     <div class="rv-end" id="rvend" hidden></div></div>`;
@@ -740,6 +764,7 @@ async function review(text, date, file) {
     $$(".cd", main).forEach(c => { const m = marksOf(c.dataset.c)[0]; if (!wide) { c.style.top = ""; return; }
       y = Math.max(y, m ? m.getBoundingClientRect().top - top - 10 : y); c.style.top = y + "px"; y += c.offsetHeight + 16; });
     $(".rv-cards").style.minHeight = wide ? y + "px" : ""; };
+  const firstWalk = $(".gr", main); if (firstWalk) firstWalk.open = true;
   place(); addEventListener("resize", place); document.fonts && document.fonts.ready.then(place);
   $$(".law", main).forEach(d => d.ontoggle = place);
   const focus = (id, go) => { $$(".on-it", main).forEach(e => e.classList.remove("on-it")); const c = cardOf(id); [c, ...marksOf(id)].filter(Boolean).forEach(e => e.classList.add("on-it")); if (go && c) c.scrollIntoView({block: "nearest", behavior: "smooth"}); };
@@ -761,7 +786,7 @@ async function review(text, date, file) {
     end.scrollIntoView({block: "nearest", behavior: "smooth"});
     $("#watchbtn").onclick = async () => { $("#watchbtn").disabled = true; $("#watchout").innerHTML = `<p class="spin">Storing the memo and its citations in the graph…</p>`;
       try { const a = await post("/api/library", {title: name, client: $("#wclient").value.trim(), date: CHECKED.date, kind: "note", text});
-        $("#watchout").innerHTML = `<p>Kept, for you only. <button class="linkbtn" id="openlib">See your documents</button></p>`; $("#openlib").onclick = async () => { go("library"); await loadLibrary(); }; }
+        $("#watchout").innerHTML = `<p>Kept, for you only. <button class="linkbtn" id="openlib">See your documents</button></p>`; $("#openlib").onclick = async () => { WHO = "mine"; go("library"); await loadLibrary(); }; }
       catch (e) { $("#watchout").innerHTML = `<p class="err">${esc(e.message)}</p>`; $("#watchbtn").disabled = false; } }; };
 }
 function backToDrop() { $("#stage").hidden = false; $("#checkout").innerHTML = ""; $("#doc").value = ""; $("#docd").value = ""; window.scrollTo({top: 0}); }
@@ -775,14 +800,14 @@ async function docxRead(f) {
 async function loadFile(f) {
   if (!f) return;
   try {
-    const word = /\.docx$/i.test(f.name), d = word ? await docxRead(f) : {text: (await f.text()).trim(), created: null};
+    const d = await docxRead(f);
     review(d.text, d.created || (f.lastModified ? new Date(f.lastModified).toISOString().slice(0, 10) : null), f);
   } catch (e) { $("#stage").hidden = false; $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 // Many files at once: each is checked and written back on its own; a file that needs nothing is only listed.
 async function loadFiles(list) {
-  const files = [...list].filter(f => /\.(docx|txt|md)$/i.test(f.name) && !f.name.startsWith("~$"));
-  if (!files.length) { $("#checkout").innerHTML = `<p class="err">Drop a Word file (.docx) or a text file. Older .doc and PDF files need saving as .docx first.</p>`; return; }
+  const files = [...list].filter(f => !/^(~\$|\.)/.test(f.name));
+  if (!files.length) return;
   if (files.length < 2) return loadFile(files[0]);
   const rows = files.map(f => ({f, state: "wait"})), marked = r => r.corrected || r.questioned || r.changed;
   $("#stage").hidden = true;
@@ -804,24 +829,29 @@ async function loadFiles(list) {
     if ($("#keepall")) $("#keepall").onclick = async e => { const b = e.target; b.disabled = true; let k = 0;
       for (const r of rows) { if (!r.text) continue; b.textContent = `Keeping ${++k} of ${rows.length}…`;
         try { await post("/api/library", {title: r.f.name.replace(/\.\w+$/, ""), client: "", date: r.date, kind: "note", text: r.text}); } catch (err) { toast(err.message); break; } }
-      go("library"); loadLibrary(); };
+      WHO = "mine"; go("library"); loadLibrary(); };
     if ($("#saveall")) $("#saveall").onclick = async () => { for (const r of out) { save(r.blob, outName(r.f.name)); await new Promise(k => setTimeout(k, 350)); } };
   };
   draw(); window.scrollTo({top: 0});
   for (const r of rows) {
     try {
-      const word = /\.docx$/i.test(r.f.name), saved = new Date(r.f.lastModified || Date.now()).toISOString().slice(0, 10);
-      const d = word ? await docxRead(r.f) : {text: await r.f.text()}, date = d.created || saved;
-      Object.assign(r, await redlined(r.f, word ? null : d.text, date), {state: "done", text: d.text, date});
+      const saved = new Date(r.f.lastModified || Date.now()).toISOString().slice(0, 10);
+      const d = await docxRead(r.f), date = d.created || saved;
+      Object.assign(r, await redlined(r.f, null, date), {state: "done", text: d.text, date});
     } catch (e) { Object.assign(r, {state: "fail", error: e.message}); }
     if (!$(".batch")) return;
     draw();
   }
 }
 $("#file").onchange = e => { loadFiles(e.target.files).finally(() => { e.target.value = ""; }); };
-["dragenter", "dragover"].forEach(t => $("#drop").addEventListener(t, e => { e.preventDefault(); $("#drop").classList.add("over"); }));
-["dragleave", "drop"].forEach(t => $("#drop").addEventListener(t, e => { e.preventDefault(); $("#drop").classList.remove("over"); }));
-$("#drop").addEventListener("drop", e => loadFiles(e.dataTransfer.files));
+$("#homefile").onchange = e => { const files = [...e.target.files]; e.target.value = ""; if (files.length) { go("check"); loadFiles(files); } };
+for (const box of [$("#drop"), $("#homedrop")]) {
+  ["dragenter", "dragover"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.remove("over"); }));
+  box.addEventListener("drop", e => { const files = [...e.dataTransfer.files]; if (files.length) { go("check"); loadFiles(files); } });
+}
+// a file dropped beside the box must not replace the page
+["dragover", "drop"].forEach(t => addEventListener(t, e => e.preventDefault()));
 
 // ---- Article history ------------------------------------------------------------------------------
 $$("[data-art]").forEach(a => a.onclick = () => { $("#anum").value = a.dataset.art; $("#artbtn").click(); });
@@ -863,6 +893,7 @@ const vbadge = (v, on) => { const [c, t] = VERDICT[v] || ["b-mute", v];
   const txt = v === "stale" && on !== TODAY ? `out of date on ${fmt(on)}` : v === "stale" ? "out of date today" : v === "current" && on !== TODAY ? `still correct on ${fmt(on)}` : t;
   return `<span class="badge ${c}">${esc(txt)}</span>`; };
 const RANK = {error_at_the_time: 0, stale: 1, current: 2, no_figure: 3};
+let WHO = null; const shown = () => DOCS.filter(d => !!d.own === (WHO === "mine"));
 let DOCS = [], CUR = null, REF = TODAY, FILTER = null, QUERY = "";
 const reviewed = JSON.parse(localStorage.getItem("asof-reviewed") || "{}");
 const rkey = (d, c) => `${d.id}|${c.article}|${(c.sentence || c.cited_as || "").slice(0, 80)}`;
@@ -918,6 +949,7 @@ async function loadLibrary(select) {
     const r = REF === TODAY ? await get("/api/library") : await get("/api/library/review?on=" + REF);
     DOCS = r.documents.sort((a, b) => (RANK[a.verdict] - RANK[b.verdict]) || (a.date < b.date ? 1 : -1));
   } catch (e) { $("#doclist").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (WHO === null || select) WHO = DOCS.some(d => d.own) ? "mine" : "demo";
   renderList(); renderHome(); if (!$("#tab-letters").hidden) renderLetters();
   if (select) showDoc(select); else if (!$("#docview").hidden) showDoc(CUR);
 }
@@ -950,23 +982,24 @@ function issues(c) {
   }
   return out;
 }
-const ownNote = () => { const mine = DOCS.filter(d => d.own).length; return mine ? `${mine} of these ${mine > 1 ? "are" : "is"} yours, shown only in this browser. The others belong to an invented firm.` : "These belong to an invented firm. The documents you add are shown only in this browser."; };
+for (const [id, who] of [["#whomine", "mine"], ["#whodemo", "demo"]]) $(id).onclick = () => { WHO = who; renderList(); };
 const GROUPS = [["error_at_the_time", () => "Wrong when written"], ["stale", () => REF === TODAY ? "Right then, out of date today" : `Right then, out of date on ${fmt(REF)}`], ["", () => "Correct"]];
 const docOf = d => d.client.startsWith("(") ? "Internal template" : d.client || "No client";
 const isDone = d => d.citations.length > 0 && d.citations.every(c => reviewed[rkey(d, c)]);
 function renderList() {
-  const ds = DOCS.filter(d => !QUERY || [d.title, d.client, ...d.citations.map(c => "article " + c.article)].join(" ").toLowerCase().includes(QUERY));
-  const off = DOCS.filter(d => d.verdict === "error_at_the_time" || d.verdict === "stale").length;
-  $("#libhead").textContent = !DOCS.length ? "The library is empty" : off ? `${off} of ${DOCS.length} documents need a look` : `All ${DOCS.length} documents are right`;
+  const mine = WHO === "mine", LIST = shown();
+  $("#whomine").classList.toggle("on", mine); $("#whodemo").classList.toggle("on", !mine); $("#demonote").hidden = mine; $("#search").hidden = !LIST.length; $("#futout").hidden = mine;
+  const ds = LIST.filter(d => !QUERY || [d.title, d.client, ...d.citations.map(c => "article " + c.article)].join(" ").toLowerCase().includes(QUERY));
+  const off = LIST.filter(d => d.verdict === "error_at_the_time" || d.verdict === "stale").length;
+  $("#libhead").textContent = !LIST.length ? "Nothing here yet" : off ? `${off} of ${LIST.length} documents need a look` : `All ${LIST.length} documents are right`;
   $("#doclist").innerHTML = GROUPS.map(([v, name]) => {
     const g = ds.filter(d => v ? d.verdict === v : d.verdict !== "error_at_the_time" && d.verdict !== "stale");
     return !g.length ? "" : `<h2 class="l-h">${name()} <span>${g.length}</span></h2>` + g.map(d => {
       const all = d.citations.flatMap(issues), top = all.find(x => x.k === "bad") || all.find(x => x.k === "warn") || all[0], more = all.filter(x => x.k !== "next").length - 1;
-      return `<button class="l-row" data-id="${esc(d.id)}"><span class="l-t"><b>${esc(d.title)}</b><span>${esc(docOf(d))}, ${fmt(d.date)}${isDone(d) ? ", reviewed" : ""}${d.own ? `, <em>yours</em>` : ""}</span></span>
+      return `<button class="l-row" data-id="${esc(d.id)}"><span class="l-t"><b>${esc(d.title)}</b><span>${esc(docOf(d))}, ${fmt(d.date)}${isDone(d) ? ", reviewed" : ""}</span></span>
         <span class="l-i ${top ? top.k : ""}">${top ? top.line : ""}${top && top.k !== "next" && more > 0 ? `<span>and ${more} more</span>` : ""}</span><i aria-hidden="true">›</i></button>`; }).join("");
-  }).join("") || `<p class="empty">${QUERY ? "No document matches." : "Check a document, then save it here."}</p>`;
+  }).join("") || `<p class="empty">${QUERY ? "No document matches." : "Review a document and choose “Keep this document”. It stays here, for you only, and you see the day a figure in it goes out of date."}</p>`;
   $$(".l-row").forEach(e => e.onclick = () => showDoc(e.dataset.id));
-  $("#ownnote").textContent = ownNote();
 }
 function closeDoc() { $("#docview").hidden = true; $("#liblist").hidden = false; window.scrollTo({top: $("#liblist").dataset.y || 0}); }
 function showDoc(id) {
@@ -1065,7 +1098,7 @@ function letterFor(d) {
 }
 function renderLetters() {
   if (!DOCS.length) return;
-  const all = DOCS.filter(d => issueLines(d).length), left = all.filter(d => !sent[d.id + REF]);
+  const all = shown().filter(d => issueLines(d).length), left = all.filter(d => !sent[d.id + REF]);
   $("#lethead").textContent = left.length ? `${left.length} letter${left.length > 1 ? "s" : ""} to send` : "Every letter is sent";
   $("#letters").innerHTML = [...left, ...all.filter(d => sent[d.id + REF])].map(d => `<details class="let" data-id="${esc(d.id)}"><summary><span class="l-t"><b>${esc(docOf(d))}</b><span>${esc(d.title)}</span></span>
       <span class="l-i">${sent[d.id + REF] ? "Sent" : ""}</span><i aria-hidden="true">›</i></summary>
@@ -1088,8 +1121,8 @@ function openLetter(id) { renderLetters(); const l = $$(".let").find(x => x.data
 let NEXT = null;
 function renderHome() {
   if (!DOCS.length || REF !== TODAY) return;
-  const cs = DOCS.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
-  timeMachine(DOCS);
+  const demo = DOCS.filter(d => !d.own), cs = demo.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
+  timeMachine(demo);
   $("#homestats").innerHTML = `<b>${n("error_at_the_time")}</b> of ${cs.length} citations in the demo library were wrong when written, <b>${n("stale")}</b> are out of date today`
     + (NEXT ? `, and a change voted for <b>${fmt(NEXT.from)}</b> (article ${esc(NEXT.article)}) will touch ${NEXT.docs} more.` : ".");
 }
@@ -1124,7 +1157,7 @@ function timeMachine(docs) {
     $("#tmcount").innerHTML = live ? `<b>${bad}</b> of ${live} files need correcting` : "No files written yet";
     $("#tmrows").innerHTML = list.map((d, i) => `<button class="tm-row ${st[i].s}" data-doc="${esc(d.id)}"><i></i><b>${esc(d.title)}</b><span>${esc(st[i].t)}</span></button>`).join("");
     $("#tmnote").textContent = on > TODAY ? "This is law already voted for a future date." : "";
-    $$("#tmrows .tm-row").forEach(b => b.onclick = () => { stop(); go("library"); showDoc(b.dataset.doc); });
+    $$("#tmrows .tm-row").forEach(b => b.onclick = () => { stop(); WHO = "demo"; renderList(); go("library"); showDoc(b.dataset.doc); });
   };
   const stop = () => { clearInterval(TMT); TMT = null; $("#tmplay").textContent = "Play"; };
   r.value = todayV;

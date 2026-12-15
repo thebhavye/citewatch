@@ -1,7 +1,7 @@
 # Citewatch
 
-**Review a tax memo before it goes out.** Drop in the Word file. Citewatch checks every French tax figure against the law
-on the date it applies to, and gives you your own file back with each mistake corrected as a tracked change, and the law
+**Review a tax memo before it goes out.** Drop in the document. Citewatch checks every French tax figure against the law
+on the date it applies to, and gives you a Word file back with each mistake corrected as a tracked change, and the law
 that proves it in the margin.
 
 ![A memo under review: two corrections, one question, one figure that has changed since](docs/review.png)
@@ -31,7 +31,7 @@ a memo to Ms Petit on her 2024 income:
 
 ## What you get
 
-**Review.** One Word file or a whole folder, or pasted text, in English or French.
+**Review.** One document or a whole folder, in English or French: Word, PDF, OpenDocument, RTF, a web page or plain text.
 - Each finding sits beside the sentence it is about: the correction, what the rule is in plain words, every value the
   figure has held, the sentence of the law in French with an English translation, and the official link.
 - Accept or reject each one. The Word file holds real tracked changes and margin comments, so you can do the same in Word.
@@ -43,7 +43,7 @@ a memo to Ms Petit on her 2024 income:
 
 **Documents.** Keep what you reviewed. The list says what was wrong when written, what has gone out of date, and which
 changes already voted will break a document next. Pick a future date to see the list as it will be. Draft the letter to the
-client. Each browser has a workspace of its own.
+client. Each browser has a workspace of its own, apart from the example firm.
 
 ![The documents, grouped by what they need](docs/documents.png)
 
@@ -85,7 +85,7 @@ mistakes planted on purpose. Citewatch finds all four, and the four figures that
 | Answers that cite their sources | retrieval returns version ids; `check_citations` on the generated answer; the checker re-reads each quoted figure as of the date |
 
 Everything is in `asof/`: `library.py` (documents, verdicts, impact), `checker.py` (citations and figures as of a date),
-`wording.py` (English and French documents), `translate.py` (the law in English, checked figure by figure),
+`wording.py` (English and French documents), `translate.py` (the law in English, checked figure by figure), `formats.py` (PDF, OpenDocument, RTF, web pages, text),
 `graph_retriever.py` (retrieval for questions), `params.py` (figure extraction and the schema), `load.py` (loading the
 code), `redline.py` (the Word file with its tracked changes and comments), `app.py` + `static/index.html` (the app).
 
@@ -140,7 +140,10 @@ Building a real product on SelfGraph surfaced limits; each is either fixed in Ci
 
 ## Limits that remain
 
-- Headers are not read in Word files, and only .docx opens (not .doc or PDF).
+- A .docx comes back as your own file. The other formats come back as a new Word file with the same paragraphs, without
+  their layout. Old .doc files and scanned PDFs do not open, and the app says so. In a PDF, a footnote is read at the foot of
+  its page, so a figure in the text may not be tied to a citation in a note.
+- Headers are not read in Word files.
 - English memos are matched to the French text through a glossary of tax terms. A paragraph it cannot place is asked
   about, not corrected.
 - A workspace is tied to a browser cookie. There are no accounts yet, so a firm would run its own copy.

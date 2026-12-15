@@ -5,7 +5,8 @@ import zipfile
 from lxml import etree
 
 from checker import Checker, Finding, figures_in
-from redline import W, Word, _runs, _text, from_text, key, q, redline
+from formats import as_word
+from redline import NotWord, W, Word, _runs, _text, from_text, key, q, redline
 from translate import faithful
 from wording import doc_figures, in_english, restyle
 
@@ -74,8 +75,33 @@ def footnotes():
     assert not faithful("ne peut excéder 1 791 €", "may not exceed €1,719")
 
 
+def formats():
+    """Every format reads to the same paragraph, and an unreadable one says why."""
+    said = "The cap is €1,678 for 2024 income (article 197 of the French Tax Code)."
+    odt = io.BytesIO()
+    with zipfile.ZipFile(odt, "w") as z:
+        t = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+        z.writestr("content.xml", f'<d xmlns:t="{t}"><t:p>The cap is €1,678<t:s/>for 2024 income (article 197 of the <t:span>French</t:span> Tax Code).</t:p></d>')
+        z.writestr("meta.xml", "<m><meta:creation-date>2025-03-05T10:00:00</meta:creation-date></m>")
+    rtf = rb"{\rtf1\ansi{\fonttbl{\f0 Arial;}}\f0 The cap is \'801,678 for {\b 2024} income (article 197 of the French Tax Code).\par}"
+    page = f"<!DOCTYPE html><html><head><title>x</title></head><body><p>{said}</p><script>1</script></body></html>"
+    for data in (from_text(said), odt.getvalue(), rtf, page.encode(), said.encode(), said.encode("cp1252"), said.encode("utf-16")):
+        assert Word(*as_word(data)).text == said, (data[:20], Word(*as_word(data)).text)
+    assert Word(*as_word(odt.getvalue())).created() == "2025-03-05"
+    assert Word(*as_word(b"one line\nof a wrapped paragraph\n\nanother")).text == "one line of a wrapped paragraph\n\nanother"
+    letter = b"Vauquelin & Partners\n\nMs Petit\nParis, 5 March 2025\n\nThe cap changed on 1 January 2026, as every year since the reform of the tax code in 2014."
+    assert Word(*as_word(letter)).created() == "2025-03-05"
+    for bad in (b"\xd0\xcf\x11\xe0 old", b"%PDF-1.7 broken", b"\x89PNG\x00\x00", b"   "):
+        try:
+            as_word(bad)
+        except NotWord:
+            continue
+        raise AssertionError(bad)
+
+
 def main():
     footnotes()
+    formats()
     assert [f[:2] for f in figures_in("12\u00a0183\u202f€ et 1 508 euros, 26,5 %")] == [(12183.0, "eur"), (1508.0, "eur"), (26.5, "pct")]
     assert restyle("12\u00a0183\u202f€", "12 305 €") == "12\u00a0305\u202f€"
     assert restyle("12183 euros", "12 305 €") == "12305 euros"

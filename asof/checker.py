@@ -52,6 +52,14 @@ def written_date(text: str) -> str | None:
     return f"{year}-{_MONTHS.split('|').index(month.capitalize()) + 1:02d}-{int(day):02d}"
 
 
+def stated_day(paras: list[str]) -> str | None:
+    """The day a letter or memo gives itself: a date on a short line of its heading, such as "Paris, 5 March 2025"."""
+    for line in [x for p in paras[:12] for x in p.split("\n")][:12]:
+        if len(line) <= 80 and (m := _DATES.search(line)):
+            return written_date(m.group(0))
+    return None
+
+
 EVER = ("1789-01-01", "2099-12-31")  # every version the graph holds, past and voted for later
 
 

@@ -29,7 +29,7 @@ import re
 import time
 from datetime import date as _date
 
-from checker import FIGURE, Checker, figures_in, norm_figure, paragraph, place, same_figure, same_place
+from checker import FIGURE, Checker, figures_in, norm_figure, paragraph, place, same_figure, same_place, sentence_at
 from wording import amount, is_english
 
 LIBRARY = "library:main"  # the demo firm; a visitor's own documents hang from library:<their id>
@@ -192,18 +192,23 @@ class Library:
             return []
         at = min(spots, key=lambda m: (m.start() < near, abs(m.start() - near)))
 
-        def value(v) -> str | None:
-            if v is chain[i]:
-                return at.group(0)
+        def alone(text: str, m) -> bool:
+            """Whether a figure is the only one of its kind in its sentence, and whole: "33 1/3 %" must not read as 3 %."""
+            kind = norm_figure(m["num"], m["unit"])[1]
+            said = sentence_at(text, m.start(), m.end())
+            return text[m.start() - 1:m.start()] != "/" and len({f[0] for f in figures_in(said) if f[1] == kind}) == 1
+
+        def value(v, step: int) -> str | None:
             m, score = place(home, v.text, at.group(0), at)
-            return m.group(0) if m and score >= 0.6 else None
+            # a sentence that sets one rate for each year does not say which one a past version applied, so stop there
+            return m.group(0) if m and score >= 0.6 and alone(v.text, m) and (step > 0 or alone(home, at)) else None
 
         out: list[dict] = []
         for step in (-1, 1):  # back to three earlier values, then on to today
             k, seen, last = i + step, 0, at.group(0)
             start = chain[i].start
             while 0 <= k < len(chain) and seen < 3:
-                got = value(chain[k])
+                got = value(chain[k], step)
                 if got is None:
                     break
                 if step < 0:

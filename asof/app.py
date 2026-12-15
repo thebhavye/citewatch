@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from answer import LEGIFRANCE, AsOf
+from formats import as_word
 from library import MOST, Library
 from redline import NotWord, Word, from_text, key, places, redline
 from translate import all_english, english
@@ -130,7 +131,7 @@ WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 def _word(data: bytes) -> Word:
     try:
-        return Word(data)
+        return Word(*as_word(data))
     except NotWord as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -144,7 +145,7 @@ async def _body(req: Request) -> bytes:
 
 @app.post("/api/read")
 async def read_file(req: Request):
-    """The text of a Word file as the check reads it, with each footnote where its mark stands, and its date."""
+    """The text of a document as the check reads it, with each footnote where its mark stands, and its date."""
     word = await run_in_threadpool(_word, await _body(req))
     if not word.text.strip():
         raise HTTPException(400, "This document has no text to check.")
