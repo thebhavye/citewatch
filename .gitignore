@@ -1,6 +1,5 @@
 .env
 .hydradb/
-.claude/
 __pycache__/
 *.pyc
 work/
