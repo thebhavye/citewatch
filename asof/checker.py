@@ -24,7 +24,7 @@ import pandas as pd
 from common import DATA, BENCH_REPO, load_corpus, parse_question_date
 from params import show
 from refs import RefFinder
-from wording import amount, doc_figures, french_roots, is_english, restyle
+from wording import amount, doc_figures, french_roots, is_english, proposed, restyle
 
 LINKS = BENCH_REPO / "data" / "liens_juris_cgi.parquet"
 
@@ -484,9 +484,33 @@ class Checker:
             for x in kept:
                 if x["status"] in ("outdated", "premature"):
                     x["replacement"] = restyle(x["quoted"], x["in_force"], english)
+        Checker._told(doc, findings)
         judged = {(paragraph(doc, f.pos)[0], f.article) for f in findings if f.figures}
         return [f for f in findings if f.figures or f.status != "no_figure"
                 or (paragraph(doc, f.pos)[0], f.article) not in judged]  # a repeat of a citation already judged
+
+    @staticmethod
+    def _told(doc: str, findings: list[Finding]) -> None:
+        """Set aside the figures a text reports without stating them as the law of its date: one a bill would set, and
+        the old one in "raised from 38 120 € to 42 500 €", where the paragraph gives the value in force as well."""
+        stated: dict[int, set] = {}
+        for f in findings:
+            stated.setdefault(paragraph(doc, f.pos)[0], set()).update(amount(x["quoted"]) for x in f.figures if x["status"] == "ok")
+        for f in findings:
+            lo, hi = paragraph(doc, f.pos)
+            for x in f.figures:
+                at = doc.find(x["quoted"], lo, hi)
+                if x["status"] == "ok" or at < 0:
+                    continue
+                if x.get("replacement") and amount(x["in_force"]) in stated[lo]:
+                    x["status"] = "reported"
+                elif proposed(doc, at):
+                    x["status"] = "proposed"
+                else:
+                    continue
+                x.pop("replacement", None)
+            if f.figures and f.status == "figure_mismatch" and all(x["status"] in ("ok", "reported", "proposed") for x in f.figures):
+                f.status = "ok"
 
     @staticmethod
     def _carry(item: dict, holders: list[Version], v: Version, date: str, para: str) -> bool:

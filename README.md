@@ -38,6 +38,8 @@ a memo to Ms Petit on her 2024 income:
 - **Update it:** a figure that has changed since is brought to today's law, as a tracked change.
 - Footnotes are read where their mark stands, because that is where lawyers put citations. Styles, tables and earlier
   tracked changes stay as they were.
+- It knows a report from a claim. A figure a bill would set is counted as proposed and not checked, and in "raised from
+  €38,120 to €42,500" the old figure is left alone. Two published law firm documents taught it that.
 - It never guesses. A figure is corrected only when the graph ties it to one parameter, or to the same sentence of the law
   in another version. Anything else is a comment.
 

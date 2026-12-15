@@ -332,7 +332,7 @@ def redline(word: Word, findings: list[Finding], skip: set[str] = frozenset(), t
         if f.status == "not_in_force" and key(f) not in skip and (s := word.spot(f.pos, end)):
             edits.append((*s, _note(f, None), None, "questioned"))
         for x in f.figures:
-            if x["status"] == "ok" and not x.get("later") or key(f, x) in skip:
+            if x["status"] in ("reported", "proposed") or x["status"] == "ok" and not x.get("later") or key(f, x) in skip:
                 continue
             hits = places(word.text, f, x)
             for h in hits if x.get("replacement") else hits[:1]:

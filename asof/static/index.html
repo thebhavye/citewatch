@@ -761,13 +761,15 @@ function memoGraph(r, cards) {
     if (was) { if ((rank[k] || 0) > (rank[was.k] || 0)) Object.assign(was, {k, id: mine && mine.id}); continue; }
     const row = {f, k, id: mine && mine.id, n: f.chain.filter(v => v.version_id).length}; seen.set(f.article, row); rows.push(row); }
   if (!rows.length) return "";
-  const H = rows.length * 58 + 8, mid = H / 2, total = rows.reduce((a, x) => a + x.n, 0);
+  const all = rows.length, total = rows.reduce((a, x) => a + x.n, 0);
+  if (all > 6) { rows.sort((a, b) => (rank[b.k] || 0) - (rank[a.k] || 0)); rows.length = 6; }
+  const H = rows.length * 58 + 8, mid = H / 2;
   return `<section class="gp"><h2>How the graph checked it</h2><svg viewBox="0 0 376 ${H}" role="group" aria-label="The document and the articles it cites">
     ${rows.map((x, i) => { const y = 33 + i * 58; return `<path class="gl ${x.k}" d="M16 ${mid}C62 ${mid} 62 ${y} 112 ${y}"/>`; }).join("")}
     <circle class="gd" cx="16" cy="${mid}" r="10"/>
     ${rows.map((x, i) => { const y = 33 + i * 58; return `<g class="gx ${x.k}" ${x.id ? `tabindex="0" role="button" data-go-card="${esc(x.id)}"` : ""}><circle cx="112" cy="${y}" r="8"/><text x="132" y="${y - 2}">Article ${esc(x.f.article)}</text>
       <text class="s" x="132" y="${y + 17}">${x.f.version ? `1 of ${x.n} versions, on ${fmt(x.f.governing_date)}` : `no version on ${fmt(x.f.governing_date)}`}</text></g>`; }).join("")}</svg>
-    <p>The graph holds ${total} dated versions of ${rows.length === 1 ? "this article" : `these ${rows.length} articles`}. It picked the ${rows.length === 1 ? "one" : `${rows.length}`} that applied.</p></section>`;
+    <p>The graph holds ${total} dated versions of ${all === 1 ? "this article" : all > 6 ? `the ${all} articles cited here` : `these ${all} articles`}. It picked the ${all === 1 ? "one" : all} that applied.${all > 6 ? ` ${all - 6} more articles are not drawn.` : ""}</p></section>`;
 }
 const DECIDE = {fix: ["Accept", "Reject"], ask: ["Add a comment", "Skip"], later: ["Update it", "Leave it"]};
 
@@ -783,9 +785,10 @@ async function review(text, date, file) {
   if (!r.findings.length) { $("#checkout").innerHTML = `<div class="result"><h1 class="stage-h">No tax code citation found</h1><p class="res-sub">Write them as “article 197 of the French Tax Code” or “article 197 du CGI”.</p><div class="row res-act"><button class="go big" id="again">Review another</button></div></div>`; $("#again").onclick = backToDrop; return; }
   CHECKED = {text, date: date || TODAY};
   const cards = cardsOf(r), decided = new Map(), say = v => r.english ? enFig(v) : v, n = k => cards.filter(c => c.kind === k).length;
+  const prop = r.findings.flatMap(f => f.figures || []).filter(x => x.status === "proposed").length;
   const right = r.findings.flatMap(f => f.figures || []).filter(x => x.status === "ok" && !x.later).length, s = (k, w, p) => k ? `<b class="${p}">${k}</b> ${w}${k > 1 && w !== "to check" && w !== "changed since" ? "s" : ""}` : "";
   $("#checkout").innerHTML = `<div class="rv"><div class="rv-top"><div><h1>${esc(name)}</h1>
-      <p class="rv-counts">${[s(n("fix"), "correction", "bad"), s(n("ask"), "to check", "warn"), s(n("later"), "changed since", "warn"), right ? `<b class="good">${right}</b> verified` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("")}</p></div>
+      <p class="rv-counts">${[s(n("fix"), "correction", "bad"), s(n("ask"), "to check", "warn"), s(n("later"), "changed since", "warn"), right ? `<b class="good">${right}</b> verified` : "", prop ? `<b>${prop}</b> only proposed, so not checked` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("")}</p></div>
       <div class="row"><button class="go ghost" id="again">Review another</button><button class="go" id="rvword">Download in Word</button></div></div>
     <div class="rv-main"><div class="pg">${pageOf(text, r, cards)}</div>
       <div class="rv-cards">${memoGraph(r, cards)}${cards.map(c => `<article class="cd ${c.kind}" data-c="${esc(c.id)}"><div class="cd-l">${c.label}</div><h3>${c.head}</h3>

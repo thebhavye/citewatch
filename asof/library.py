@@ -133,7 +133,7 @@ class Library:
                             elif not v.version_id and v.start > now:
                                 nw.update(upcoming_on=v.start, upcoming_to="article repealed", upcoming_in=None)
                                 break
-                    verdict = ("error_at_the_time" if then["status"] in ("outdated", "premature", "not_in_force_text")
+                    verdict = ("current" if then["status"] in ("reported", "proposed") else "error_at_the_time" if then["status"] in ("outdated", "premature", "not_in_force_text")
                                else "stale" if nw["status"] != "ok" else "current")
                     if then["status"] == "ok":  # the quoted figure is the law's own; show it as written
                         then["in_force"] = then["quoted"]

@@ -11,8 +11,10 @@ import re
 
 _SPACE = "[ .\u00a0\u202f\u2009]"
 _NUM = rf"[1-9]\d{{0,2}}(?:,\d{{3}})+(?:\.\d+)?|\d{{1,3}}(?:{_SPACE}\d{{3}})+(?:,\d+)?|\d+(?:[.,]\d+)?"
+_SCALE = r"[ \u00a0\u202f]?(?:billions?|millions?|milliards?|bn|m)\b"  # "€1.5 billion" is not €1.5, and the code writes such sums out
 DOC_FIGURE = re.compile(
     r"(?P<sign>€|\bEUR)[ \u00a0\u202f]?(?P<after>[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.,]*\d)"
+    rf"(?!{_SCALE})"
     rf"|(?P<num>{_NUM})\s*(?P<unit>€|euros?|EUR|F\b|francs?|%|p\.\s*100|pour\s+cent|per\s?cent|ans?\b|mois\b|years?\b|months?\b)",
     re.IGNORECASE)
 
@@ -42,6 +44,17 @@ def amount(written: str | None) -> tuple[float, str] | None:
 
 def doc_figures(text: str) -> list[tuple[float, str, str]]:
     return [(*amount_of(m), m.group(0)) for m in DOC_FIGURE.finditer(text)]
+
+
+_PROPOSED = re.compile(r"\b(?:would|proposed|proposes|proposal|bill provides|if adopted|serai(?:t|ent)|porterait|passerait|fixerait|"
+                       r"\w+erai(?:t|ent)|propose|proposé\w*|projet de loi)\b", re.IGNORECASE)
+
+
+def proposed(text: str, at: int) -> bool:
+    """Whether the sentence around a figure speaks of a rule that is only proposed, not of the law."""
+    a = max(text.rfind(s, 0, at) for s in (". ", "; ", "\n"))
+    ends = [k for k in (text.find(s, at) for s in (". ", "; ", "\n")) if k >= 0]
+    return bool(_PROPOSED.search(text[a + 1:min(ends) if ends else len(text)]))
 
 
 def is_english(text: str) -> bool:

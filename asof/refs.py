@@ -16,13 +16,16 @@ _HEAD = re.compile(r"\b(?:articles?|art\.?)\s+", re.IGNORECASE)
 _STOP = re.compile(r"[.;:()\n]|\s(?:qui|que|dont|lorsque|pour|sont|est|ne|sur|dans|par|which|that|where|when|for|is|are|on|in|by|with|as|at|sets|caps)\s", re.IGNORECASE)
 _SPLIT = re.compile(r"\s*(?:,|\bet\b|\bà\b|\bou\b|\band\b|\bor\b|\bto\b)\s*", re.IGNORECASE)
 _OTHER_TEXT = re.compile(
-    r"^\s*(?:du|de la|de l'|des)\s*(?:code(?!\s+général\s+des\s+impôts)|loi|décret|ordonnance|règlement|directive|"
+    r"^\s*(?:du|de la|de l'|des)\s*(?:code(?!\s+général\s+des\s+impôts)|loi|projet\s+de\s+loi|PLF|PLFSS|LF\b|décret|ordonnance|règlement|directive|"
     r"livre des procédures|traité|convention|annexe|arrêté|LPF)|"
     r"^\s*of\s++(?:the\s+)?+(?!(?:French\s+)?(?:General\s+)?Tax\s+Code|CGI\b|FTC\b)(?:[\w-]+\s+){0,3}?"
-    r"(?:code|act|law|decree|directive|treaty|convention|regulation|procedures?|LPF|constitution)\b", re.IGNORECASE)
+    r"(?:code|act|law|bill|decree|directive|treaty|convention|regulation|procedures?|LPF|constitution)\b", re.IGNORECASE)
 # a number that carries a unit is a figure, not an article: "fixé à 1,438 %", "limitée à 200 €"
 _FIGURE = re.compile(r"^\d[\d\s.,]*(?:€|%|euros?\b|EUR\b|F\b|francs?\b|p\.\s*100|pour\s+cent|per\s?cent|ans?\b|mois\b|years?\b|months?\b)", re.IGNORECASE)
-_NUMBER = re.compile(r"\d+(?:-\d+)?(?:\s(?:bis|ter|quater|[A-Z]{1,2})\b)*")
+# "39 decies J" is not "39 decies": what follows a number and belongs to it
+_MORE = re.compile(r"^\s+(?:[A-Z]{1,2}|bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies)\b(?!\s*[.'’])")
+_SPAN = re.compile(r"^\s*(?:(?:,|and|or|to|et|ou|à|-|–)\s*\d+\s*)+")  # "Articles 10 to 12 of the Bill"
+_NUMBER = re.compile(r"\d+(?:-\d+)?(?:\s(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|[A-Z]{1,2})\b)*")
 _CGI_SUFFIX = re.compile(r"^\s*(?:(?:du|of\s+the)\s+)?(?:CGI|FTC|code\s+général\s+des\s+impôts|(?:French\s+)?(?:General\s+)?Tax\s+Code)\b", re.IGNORECASE)
 
 
@@ -72,6 +75,14 @@ class RefFinder:
                         refs.append(Ref(n.group(0), s, s + n.end(), True))
                     continue
                 after = text[tail_start + at + len(num): tail_start + at + len(num) + 60]
+                if _MORE.match(after):
+                    s = tail_start + at
+                    n = _NUMBER.match(text, s)
+                    if n and _CGI_SUFFIX.match(text[n.end(): n.end() + 60]):
+                        refs.append(Ref(" ".join(n.group(0).split()), s, n.end(), True))
+                    continue
+                if _OTHER_TEXT.match(_SPAN.sub(" ", after)):
+                    continue
                 rest_of_item = item[len(num):]
                 if _OTHER_TEXT.match(rest_of_item) or (not rest_of_item.strip() and _OTHER_TEXT.match(after)):
                     continue

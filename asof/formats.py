@@ -46,7 +46,8 @@ def as_word(data: bytes) -> tuple[bytes, str | None]:
         raise NotWord("This file is not a text document. Word, PDF, OpenDocument, RTF and text files work.")
     text = _decoded(data)
     if re.match(r"\s*(?:<!doctype html|<html|<\?xml[^>]*>\s*<html)", text, re.IGNORECASE):
-        return _dated(_html(text))
+        paras = _html(text)
+        return _made(paras), _html_day(text) or stated_day(paras)
     return _dated(_plain(text))
 
 
@@ -98,7 +99,7 @@ def _pdf(data: bytes) -> tuple[bytes, str | None]:
         paras, notes = [], {}
         for number, page in enumerate(  extract_pages(io.BytesIO(data), maxpages=PAGES)):
             boxes = [b for b in page if isinstance(b, LTTextContainer) and b.get_text().strip()]
-            for b in sorted(boxes, key=lambda b: -round(b.y1)):
+            for b in boxes:  # in reading order, column by column
                 text = re.sub(r"(?<=[a-zà-ÿ])-\n(?=[a-zà-ÿ])", "", read(b))  # a word cut at the line end
                 if re.fullmatch(r"(?:page\s*)?\d+(?:\s*(?:/|of|sur)\s*\d+)?", text, re.IGNORECASE):
                     continue  # a page number
@@ -150,6 +151,12 @@ def _odt(xml: bytes) -> list[str]:
 def _odt_day(z: zipfile.ZipFile, names: set[str]) -> str | None:
     m = re.search(rb"<meta:creation-date>(\d{4}-\d{2}-\d{2})", z.read("meta.xml")) if "meta.xml" in names else None
     return m.group(1).decode() if m else None
+
+
+def _html_day(text: str) -> str | None:
+    """The day a page says it was published."""
+    m = re.search(r"(?:article:published_time|datePublished|date_published)\W{1,40}?(?:content\W{1,4})?(\d{4}-\d{2}-\d{2})", text)
+    return m.group(1) if m else None
 
 
 def _html(text: str) -> list[str]:

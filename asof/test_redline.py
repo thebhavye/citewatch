@@ -75,6 +75,25 @@ def footnotes():
     assert not faithful("ne peut excéder 1 791 €", "may not exceed €1,719")
 
 
+def reported():
+    """What a text reports is not what it claims: a bill, an old value beside the new one, a sum in billions."""
+    from refs import RefFinder
+    from wording import proposed
+    find = RefFinder({"15", "10", "12", "39 decies", "39 decies A", "197", "219"}).find
+    nums = lambda t: [r.num for r in find(t)]  # noqa: E731
+    assert nums("Articles 10 to 12 of the Bill, Article 15 of the Bill, article 15 du projet de loi") == []
+    assert nums("new Article 39 decies J of the FTC") == ["39 decies J"] and nums("Article 39 decies A of the FTC") == ["39 decies A"]
+    assert nums("(Article 197 of the FTC) and article 219 du CGI") == ["197", "219"]
+    assert doc_figures("a turnover of at least €1.5 billion, €800 million, 3 milliards d'euros") == []
+    said = "The cap is €1,807. It would be raised to €1,845. The rate is 5%."
+    assert [proposed(said, said.index(x)) for x in ("€1,807", "€1,845", "5%")] == [False, True, False]
+    doc = "L'article 37 porte de 38.120 € à 42.500 € la limite (article 219 du CGI)."
+    f = Finding("219", "", "2023-01-16", "", "figure_mismatch", pos=doc.index("article 219"))
+    f.figures = [{"quoted": "38.120 €", "status": "outdated", "in_force": "42 500 €"}, {"quoted": "42.500 €", "status": "ok", "in_force": "42 500 €"}]
+    [f] = Checker._attribute(doc, [f])
+    assert f.status == "ok" and not any(x.get("replacement") for x in f.figures), f.figures
+
+
 def formats():
     """Every format reads to the same paragraph, and an unreadable one says why."""
     said = "The cap is €1,678 for 2024 income (article 197 of the French Tax Code)."
@@ -102,6 +121,7 @@ def formats():
 def main():
     footnotes()
     formats()
+    reported()
     assert [f[:2] for f in figures_in("12\u00a0183\u202f€ et 1 508 euros, 26,5 %")] == [(12183.0, "eur"), (1508.0, "eur"), (26.5, "pct")]
     assert restyle("12\u00a0183\u202f€", "12 305 €") == "12\u00a0305\u202f€"
     assert restyle("12183 euros", "12 305 €") == "12305 euros"
