@@ -107,6 +107,11 @@ condition; the date comes from the question text, never from the gold labels.
 | **Citewatch graph** | **97.6 %** | **97.6 %** | **$0.0017** | 3.4 s |
 | Gold version handed to the model (ceiling) | 99.5 % | 100 % | $0.0006 | 0.8 s |
 
+**Could a stronger model do this without the graph?** The benchmark's authors ran GPT-5.5 on the same 209 questions: 12.0 %
+from memory, 8.1 % with retrieval over today's text, and 99.5 % with the version in force on the date. The model is not what
+is missing, the right version is. (Their figures, from `stats_clustered_report.md` in the benchmark. The questions were
+selected because models failed them from memory, and GPT-5.5 ran without reasoning or web search.)
+
 What this does and does not show:
 
 - Citewatch beats the strongest vector-RAG baseline by 26 points at about the same cost per question, and is slower
