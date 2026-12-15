@@ -1,0 +1,14 @@
+{
+ "condition": "graph",
+ "n": 209,
+ "gold_version_in_context": 0.9760765550239234,
+ "gold_version_top1": 0.8325358851674641,
+ "cost_per_q_usd": 0.001715175119617225,
+ "latency_mean_s": 4.273492996650456,
+ "latency_p50_s": 3.4337711999978637,
+ "latency_p95_s": 8.792292499994801,
+ "scorer_line": "gemini-3.5-flash-lite  graph        209     98.1%  [ 96.2,  99.5]    97.6%     83%",
+ "n_scored": 209,
+ "strict": 0.9760765550239234,
+ "coverage": 0.9808612440191388
+}

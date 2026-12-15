@@ -1,0 +1,37 @@
+{
+ "graph_full": {
+  "n": 209,
+  "gold_version_in_context": 0.9665,
+  "gold_version_top1": 0.823,
+  "latency_p50_s": 1.129,
+  "latency_p95_s": 1.955
+ },
+ "graph_refs-off": {
+  "n": 209,
+  "gold_version_in_context": 0.9665,
+  "gold_version_top1": 0.823,
+  "latency_p50_s": 0.876,
+  "latency_p95_s": 1.746
+ },
+ "graph_params-off": {
+  "n": 209,
+  "gold_version_in_context": 0.9761,
+  "gold_version_top1": 0.8325,
+  "latency_p50_s": 1.121,
+  "latency_p95_s": 1.873
+ },
+ "graph_params-off_refs-off": {
+  "n": 209,
+  "gold_version_in_context": 0.9761,
+  "gold_version_top1": 0.8325,
+  "latency_p50_s": 0.884,
+  "latency_p95_s": 1.498
+ },
+ "graph_params-first": {
+  "n": 209,
+  "gold_version_in_context": 0.9617,
+  "gold_version_top1": 0.7416,
+  "latency_p50_s": 1.076,
+  "latency_p95_s": 1.887
+ }
+}

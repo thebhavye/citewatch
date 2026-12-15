@@ -1,0 +1,14 @@
+{
+ "condition": "vec_date",
+ "n": 209,
+ "gold_version_in_context": 0.631578947368421,
+ "gold_version_top1": 0.5358851674641149,
+ "cost_per_q_usd": 0.0015651976076555022,
+ "latency_mean_s": 3.950158235885096,
+ "latency_p50_s": 1.7399049000086961,
+ "latency_p95_s": 5.6376441000029445,
+ "scorer_line": "gemini-3.5-flash-lite  vec_date     209     82.3%  [ 78.2,  86.1]    71.3%     54%",
+ "n_scored": 209,
+ "strict": 0.7129186602870813,
+ "coverage": 0.8229665071770335
+}

@@ -1,0 +1,14 @@
+{
+ "condition": "closed",
+ "n": 209,
+ "gold_version_in_context": null,
+ "gold_version_top1": 0.0,
+ "cost_per_q_usd": 0.00029015167464114833,
+ "latency_mean_s": 13.584283012440027,
+ "latency_p50_s": 0.734231400070712,
+ "latency_p95_s": 57.74242230004165,
+ "scorer_line": "gemini-3.5-flash-lite  closed       209     48.8%  [ 47.6,  50.0]     0.5%     -",
+ "n_scored": 209,
+ "strict": 0.004784688995215311,
+ "coverage": 0.4880382775119617
+}

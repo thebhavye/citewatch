@@ -1,0 +1,14 @@
+{
+ "condition": "oracle",
+ "n": 209,
+ "gold_version_in_context": 1.0,
+ "gold_version_top1": 1.0,
+ "cost_per_q_usd": 0.0005801665071770335,
+ "latency_mean_s": 13.321330093300197,
+ "latency_p50_s": 0.7863769000396132,
+ "latency_p95_s": 57.73687439993955,
+ "scorer_line": "gemini-3.5-flash-lite  oracle       209     99.8%  [ 99.3, 100.0]    99.5%    100%",
+ "n_scored": 209,
+ "strict": 0.9952153110047847,
+ "coverage": 0.9976076555023924
+}

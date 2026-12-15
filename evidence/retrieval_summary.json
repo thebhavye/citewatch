@@ -1,0 +1,30 @@
+{
+ "vec_static": {
+  "n": 209,
+  "gold_version_in_context": 0.0,
+  "gold_version_top1": 0.0,
+  "latency_p50_s": 0.104,
+  "latency_p95_s": 0.178
+ },
+ "vec_all": {
+  "n": 209,
+  "gold_version_in_context": 0.1005,
+  "gold_version_top1": 0.0909,
+  "latency_p50_s": 0.109,
+  "latency_p95_s": 0.161
+ },
+ "vec_date": {
+  "n": 209,
+  "gold_version_in_context": 0.6316,
+  "gold_version_top1": 0.5359,
+  "latency_p50_s": 0.102,
+  "latency_p95_s": 0.17
+ },
+ "graph": {
+  "n": 209,
+  "gold_version_in_context": 0.9761,
+  "gold_version_top1": 0.8325,
+  "latency_p50_s": 1.113,
+  "latency_p95_s": 1.939
+ }
+}
