@@ -252,6 +252,55 @@
   .datefield { font-size: 17px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
   .datefield .d { font-size: 17px; padding: 10px 12px; width: 190px; }
   .stage-row .hint { font-size: 17px; }
+
+  /* check results */
+  [hidden] { display: none !important; }
+  .result { max-width: 860px; margin: 0 auto; padding: 48px 0 60px; }
+  .res-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 28px; }
+  .res-top .stage-h { text-align: left; margin-bottom: 6px; }
+  .res-sub { color: var(--muted); font-size: 18px; margin: 0; }
+  .todo { padding: 22px 0; border-top: 1px solid var(--line); }
+  .todo-h { font: 400 32px/1.2 var(--serif); display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; }
+  .todo-h del { color: var(--muted); text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+  .todo-h del.q { color: var(--bad); text-decoration: none; }
+  .todo-h i { font: 400 24px/1 var(--sans); color: var(--muted); }
+  .todo-h ins { color: var(--ok); text-decoration: none; }
+  .todo p { font-size: 18px; margin: 8px 0 10px; max-width: 65ch; }
+  .todo-f { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; }
+  .how summary, .more summary { cursor: pointer; color: var(--muted); }
+  .how[open] { flex-basis: 100%; }
+  .how p { font-size: 16px; color: var(--muted); margin: 8px 0 0; }
+  .page { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 32px 36px; margin-top: 10px; }
+  .page .annot { font-size: 19px; }
+  .res-act { margin: 22px 0 30px; gap: 12px; }
+  .more { border-top: 1px solid var(--line); padding: 16px 0; font-size: 17px; }
+  .more ul { margin: 12px 0 0; padding-left: 20px; } .more .row { margin-top: 14px; }
+  #checkout > .spin, #checkout > .empty, #checkout > .err { text-align: center; }
+  @media (max-width: 600px) { .res-top { flex-direction: column; } .page { padding: 20px; } }
+
+  /* the library through time */
+  .tm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; }
+  #tmdate { font: 400 clamp(32px, 3vw, 44px)/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+  #tmcount { font-size: 20px; color: var(--muted); }
+  #tmcount b { color: var(--bad); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tm-ctl { display: flex; gap: 18px; align-items: center; margin-top: 14px; }
+  .tm-ctl button { min-width: 92px; }
+  .tm-ctl input { flex: 1; min-width: 0; padding: 0; height: 32px; accent-color: var(--accent); }
+  .tm-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; margin: 2px 0 22px 110px; }
+  .tm-row { display: grid; grid-template-columns: 14px minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px 16px; align-items: center; width: 100%; text-align: left; padding: 12px 4px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tm-row:hover b { color: var(--accent); }
+  .tm-row:focus-visible { outline: 2px solid var(--accent); }
+  .tm-row b { font-weight: 500; }
+  .tm-row span { color: var(--muted); }
+  .tm-row i { width: 12px; height: 12px; border-radius: 50%; background: var(--ok); }
+  .tm-row.warn i { background: var(--warn); }
+  .tm-row.warn span { color: var(--warn); }
+  .tm-row.bad i { background: var(--bad); }
+  .tm-row.bad span { color: var(--bad); }
+  .tm-row.none { opacity: .55; }
+  .tm-row.none i { background: none; border: 1.5px solid var(--muted); }
+  .tm-note { min-height: 1.6em; color: var(--muted); margin: 14px 0 0; }
+  @media (max-width: 700px) { .tm-row { grid-template-columns: 14px 1fr; } .tm-row span { grid-column: 2; } .tm-scale { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -283,7 +332,18 @@
       </a>
     </div>
 
-    <div id="start" class="band">
+    <div id="start" class="band tm">
+      <h2 class="band-h">See the day your advice goes out of date</h2>
+      <p class="band-sub">Ten files from a demo firm, checked against real law. Drag the date, or press play.</p>
+      <div class="tm-top"><b id="tmdate"></b><span id="tmcount" aria-live="polite"></span></div>
+      <div class="tm-ctl"><button class="go" id="tmplay">Play</button>
+        <input type="range" id="tmr" min="0" max="180" step="1" value="0" aria-label="Date of the law"></div>
+      <div class="tm-scale" aria-hidden="true"><span>2015</span><span>2020</span><span>2025</span><span>2030</span></div>
+      <div id="tmrows"></div>
+      <p class="tm-note" id="tmnote"></p>
+    </div>
+
+    <div class="band">
       <h2 class="band-h">What do you want to do?</h2>
       <div class="jobs">
         <button class="job" data-task="memo"><b>Check a memo before it goes out</b><span>Paste it or drop a Word file. Every figure is checked at its own date, and you get a corrected copy.</span><i>→</i></button>
@@ -393,7 +453,7 @@
   </section>
 
   <section id="tab-check" hidden>
-    <div class="stage">
+    <div class="stage" id="stage">
       <h1 class="stage-h">Check a document</h1>
       <p class="stage-sub">Paste a memo, letter or opinion, or drop a Word file. Each tax code citation is read at the date its paragraph applies to.</p>
       <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.txt,.md,text/plain" hidden>
@@ -509,10 +569,8 @@ function renderAnswer(r) {
 }
 
 // ---- Check ----------------------------------------------------------------------------------------
-$("#sample").onclick = () => {
-  $("#doc").value = "Note au client\n\nPour l'imposition des revenus de 2007, l'article 156 du CGI permet d'imputer les déficits agricoles sur le revenu global lorsque le total des revenus nets d'autres sources n'excède pas 76 300 euros.\n\nPour l'année 2012, le seuil de l'article 156 du CGI applicable aux déficits agricoles était de 32 100 €.\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré.";
-  $("#docd").value = "2024-01-15";
-};
+const SAMPLE = "Note — déduction forfaitaire pour frais professionnels, revenus de 2017\n\nPour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % pour frais professionnels est limitée à 12 183 € par salarié (article 83 du CGI).\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré.";
+$("#sample").onclick = () => { $("#doc").value = SAMPLE; $("#docd").value = "2018-03-20"; $("#checkbtn").click(); };
 const BADFIG = new Set(["outdated", "premature", "figure_mismatch", "not_in_force_text"]);
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // The paragraphs a finding speaks about: those citing its article and quoting the figure.
@@ -546,38 +604,46 @@ $("#checkbtn").onclick = async () => {
   try {
     const r = await post("/api/check", {text, date: $("#docd").value.trim() || null});
     CHECKED = {text, findings: r.findings, date: $("#docd").value.trim() || TODAY};
-    const figs = r.findings.flatMap(f => f.figures || []), bad = figs.filter(x => BADFIG.has(x.status)).length;
-    const artBad = r.findings.filter(f => !(f.figures || []).length && !["ok", "no_figure"].includes(f.status)).length;
-    const nfix = figs.filter(fixable).length;
-    const findings = r.findings.map(f => `<div class="finding">${badge(f.status)} <b>article ${esc(f.article)} CGI</b> read at <b>${esc(f.governing_date)}</b> <span class="via">(${esc(f.date_source)})</span>
-        ${f.version ? `<div class="mono">version ${esc(f.version.version_id)} · ${esc(f.version.from)} → ${esc(f.version.to)} · <a href="${esc(f.url)}" target="_blank" rel="noopener">Legifrance</a></div>` : ""}
-        ${(f.figures || []).map(x => `<div class="fig ${esc(x.status)}">${badge(x.status)} <b>${esc(x.quoted)}</b>${fixable(x) ? ` → <b style="color:var(--ok)">${esc(x.in_force)}</b>` : ""}
-            ${x.correction ? `<div>${esc(x.correction)}</div>` : ""}
-            ${x.diagnosis ? `<div>${esc(x.diagnosis)}</div>` : ""}
-            ${x.evidence ? `<blockquote>“${esc(x.evidence.quote)}”</blockquote>` : ""}
-            ${x.diff ? `<pre class="diff">${esc(x.diff)}</pre>` : ""}</div>`).join("")}
-        <details><summary class="via">path (${f.path.length} steps) · ${f.chain.length} versions${f.case_law.length ? ` · ${f.case_law.length} decisions applied this version` : ""}</summary>
-          <ol class="path">${f.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
-          ${f.case_law.length ? `<p class="via">Case law on this version: ${f.case_law.map(j => `<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.id)}</a>`).join(", ")}</p>` : ""}</details></div>`).join("");
+    const link = f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Read article ${esc(f.article)} on Legifrance</a>` : "";
+    const when = f => { const m = /^income of (\d{4}).*finance law for (\d{4})/.exec(f.date_source);
+      return m ? `${m[1]} income is taxed under the ${m[2]} finance law.` : f.date_source.startsWith("tax year") ? `The paragraph is about ${f.governing_date.slice(0, 4)}.`
+        : f.date_source.startsWith("date stated") ? `The paragraph gives the date ${fmt(f.governing_date)}.` : f.date_source === "document date" ? "The paragraph gives no date, so the document's own date applies." : "No date is given, so today's law applies."; };
+    const how = f => `<details class="how"><summary>How this was checked</summary><p>${when(f)} Article ${esc(f.article)} was read as it stood on ${fmt(f.governing_date)}${f.version ? `, version ${esc(f.version.version_id)}` : ""}, out of ${f.chain.length} versions on file.</p></details>`;
+    const why = (f, x) => { const m = /from (\S+) to (\S+)$/.exec(x.quoted_was || "");
+      if (x.status === "outdated" && m) return `${when(f)} For that date, article ${esc(f.article)} sets ${esc(x.in_force)}. ${esc(x.quoted)} is the earlier value.`;
+      if (x.status === "premature" && m) return `${when(f)} For that date, article ${esc(f.article)} sets ${esc(x.in_force)}. ${esc(x.quoted)} only applies from ${fmt(m[1])}.`;
+      return /ever stated/.test(x.diagnosis || "") ? `This figure appears in no version of article ${esc(f.article)}. Check it against the article.` : esc((x.diagnosis || x.correction || "").replace(/\d{4}-\d{2}-\d{2}/g, fmt)); };
+    const item = (f, head, body) => `<div class="todo"><div class="todo-h">${head}</div><p>${body.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")}</p><div class="todo-f">${link(f)}${how(f)}</div></div>`;
+    const problems = [], fine = [];
+    for (const f of r.findings) {
+      if (f.status === "not_in_force") problems.push(item(f, `Article ${esc(f.article)} was not in force`, `It had no version in force on ${fmt(f.governing_date)}, the date this paragraph applies to.`));
+      else if (f.status === "unknown_article") problems.push(item(f, `Article ${esc(f.article)} was not found`, "This article number is not in the tax code on file."));
+      else if (!(f.figures || []).length) fine.push(`<li>Article ${esc(f.article)}: in force on ${fmt(f.governing_date)}, no figure quoted. ${link(f)}</li>`);
+      for (const x of f.figures || []) {
+        if (BADFIG.has(x.status)) problems.push(item(f, fixable(x) ? `<del>${esc(x.quoted)}</del><i>→</i><ins>${esc(x.in_force)}</ins>` : `<del class="q">${esc(x.quoted)}</del>`, why(f, x)));
+        else fine.push(`<li><b>${esc(x.quoted)}</b>, article ${esc(f.article)} on ${fmt(f.governing_date)}. ${link(f)}</li>`);
+      }
+    }
+    const nfix = r.findings.flatMap(f => f.figures || []).filter(fixable).length, nprob = problems.length;
     const first = (text.split("\n").find(l => l.trim()) || "Document").trim();
-    const nprob = bad + artBad;
-    $("#checkout").innerHTML = !r.findings.length ? `<div class="card" style="margin-top:18px"><p class="empty">No citation of the CGI found. Write citations as “article 156 du CGI” or “art. 1729 CGI”.</p></div>` : `
-      <div class="ckgrid">
-        <div>
-          <div class="card"><div class="sumrow">${nprob ? `<span class="badge b-bad">${nprob} problem${nprob > 1 ? "s" : ""} found</span>` : `<span class="badge b-ok">every figure matches the law at its date</span>`}
-            <span class="badge b-mute">${r.findings.length} citation${r.findings.length > 1 ? "s" : ""} · ${figs.length} figure${figs.length > 1 ? "s" : ""} · ${r.seconds}s</span></div>
-            <h2>Your document, annotated</h2><div class="annot">${checkAnnotated(text, r.findings, false)}</div>
-            <p class="via">Green: matches the law on the date its paragraph is about. Red: does not (hover for why). Blue: the citations read.</p></div>
-          ${nfix ? `<div class="card" style="margin-top:14px"><h2>Corrected version · ${nfix} figure${nfix > 1 ? "s" : ""} replaced</h2><div class="annot">${checkAnnotated(text, r.findings, true)}</div>
-            <div class="row" style="margin-top:10px"><button class="go sm" id="cpfixed">Copy corrected text</button><button class="go ghost sm" id="usefixed">Put it in the editor and check again</button></div></div>` : ""}
-          <div class="card" style="margin-top:14px"><h2>Keep it under watch</h2><p class="via" style="margin-top:0">Add it to the library: it is re-checked on every review date and listed when a law it cites changes.</p>
-            <div class="row"><input id="wtitle" value="${esc(first.slice(0, 90))}" style="flex:1 1 260px"><input id="wclient" placeholder="client" style="width:200px">
-              <button class="go sm" id="watchbtn">Add to library</button></div><div id="watchout"></div></div>
-        </div>
-        <div class="card"><h2>Each citation, read at its own date</h2>${findings}</div>
+    $("#stage").hidden = r.findings.length > 0;
+    $("#checkout").innerHTML = !r.findings.length ? `<p class="empty">No tax code citation found. Write citations as “article 156 du CGI” or “art. 1729 CGI”.</p>` : `
+      <div class="result">
+        <div class="res-top"><div><h1 class="stage-h">${nprob ? `${nprob} thing${nprob > 1 ? "s" : ""} to fix` : "Nothing to fix"}</h1>
+          <p class="res-sub">${r.findings.length} citation${r.findings.length > 1 ? "s" : ""} checked against the law on the date each one applies to.</p></div>
+          <button class="go ghost" id="again">Check another</button></div>
+        ${problems.join("")}
+        <div class="page"><div class="annot">${checkAnnotated(text, r.findings, true)}</div></div>
+        <div class="row res-act">${nfix ? `<button class="go big" id="cpfixed">Copy corrected text</button>` : ""}<button class="go ghost big" id="edit">Edit the text</button></div>
+        ${fine.length ? `<details class="more"><summary>${fine.length} ${fine.length > 1 ? "items" : "item"} already correct</summary><ul>${fine.join("")}</ul></details>` : ""}
+        <details class="more"><summary>Save to the library and recheck when the law changes</summary>
+          <div class="row"><input id="wtitle" aria-label="Title" value="${esc(first.slice(0, 90))}" style="flex:1 1 300px"><input id="wclient" aria-label="Client" placeholder="Client" style="width:200px">
+            <button class="go" id="watchbtn">Save</button></div><div id="watchout"></div></details>
       </div>`;
+    if (r.findings.length) window.scrollTo({ top: 0 });
+    const back = clear => { $("#stage").hidden = false; $("#checkout").innerHTML = ""; if (clear) { $("#doc").value = ""; $("#docd").value = ""; } $("#doc").focus(); };
+    if ($("#again")) { $("#again").onclick = () => back(true); $("#edit").onclick = () => back(false); }
     const cp = $("#cpfixed"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(checkCorrected(text, r.findings)); toast("Corrected text copied"); };
-    const use = $("#usefixed"); if (use) use.onclick = () => { $("#doc").value = checkCorrected(text, r.findings); $("#checkbtn").click(); };
     const wb = $("#watchbtn"); if (wb) wb.onclick = async () => {
       wb.disabled = true; $("#watchout").innerHTML = `<p class="spin">Storing each citation in the graph…</p>`;
       try {
@@ -586,7 +652,7 @@ $("#checkbtn").onclick = async () => {
         $("#openlib").onclick = async () => { go("library"); await loadLibrary(a.id); };
       } catch (e) { $("#watchout").innerHTML = `<p class="err">${esc(e.message)}</p>`; wb.disabled = false; }
     };
-  } catch (e) { $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  } catch (e) { $("#stage").hidden = false; $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   $("#checkbtn").disabled = false;
 };
 
@@ -766,7 +832,7 @@ function showDoc(id) {
       <blockquote>${marked(sentence, figs)}</blockquote>
       ${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}
       ${reuse.length ? `<div class="via" style="color:var(--warn);margin-top:6px">Still right for the period it applies to (${esc(c.governing_date)}). Reusing it for a later period? ${reuse.map(([f, v]) => `“${esc(f.quoted)}” is now <b>${esc(v)}</b>`).join(", ")}.</div>` : ""}
-      ${hasFix ? `<div class="fix"><div class="lbl">Suggested correction · from ${esc(figs.map(f => fixOf(f, c)).find(Boolean).why)}</div>${redline(c)}
+      ${hasFix ? `<div class="todo"><div class="lbl">Suggested correction · from ${esc(figs.map(f => fixOf(f, c)).find(Boolean).why)}</div>${redline(c)}
           <div class="row noprint" style="margin-top:6px"><button class="go ghost sm cp" data-i="${i}">Copy corrected paragraph</button></div></div>` : ""}
       ${figs.length ? `<table class="figs" style="margin-top:8px"><tr><th>Figure quoted</th><th>Verdict</th><th>Law on ${esc(c.governing_date)}</th><th>${esc(lawCol)}</th></tr>${rows}</table>` : ""}
       <div class="meta">${c.version_then_url ? `<span>version applied: <a href="${c.version_then_url}" target="_blank">${esc(c.version_then)}</a></span>` : ""}
@@ -899,10 +965,55 @@ let NEXT = null;
 function renderHome() {
   if (!DOCS.length || REF !== TODAY) return;
   const cs = DOCS.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
+  timeMachine(DOCS);
   $("#homestats").innerHTML = `<b>${n("error_at_the_time")}</b> of ${cs.length} citations in the demo library were wrong when written, <b>${n("stale")}</b> are out of date today`
     + (NEXT ? `, and a change voted for <b>${fmt(NEXT.from)}</b> (article ${esc(NEXT.article)}) will touch ${NEXT.docs} more.` : ".");
 }
 const ready = () => new Promise(r => { const t = () => DOCS.length && !$("#doclist .spin") ? r() : setTimeout(t, 200); t(); });
+// The library through time: each figure carries the day it changed (changed_on) or will change (upcoming_on).
+function tmState(d, on) {
+  if (d.date > on) return { s: "none", t: `Written ${fmt(d.date)}` };
+  let late = null, wrong = null;
+  for (const c of d.citations) {
+    if (c.verdict === "error_at_the_time" && !wrong) {
+      const f = (c.figures || []).find(x => x.verdict === "error_at_the_time");
+      wrong = { s: "bad", t: f ? `${f.quoted} should have been ${f.value_then}` : `Article ${c.article} was already repealed when written` };
+    }
+    for (const f of c.figures || []) {
+      if (f.verdict === "error_at_the_time") continue;
+      const ch = f.changed_on ? [f.changed_on, f.changed_to] : f.upcoming_on ? [f.upcoming_on, f.upcoming_to] : null;
+      if (ch && ch[0] <= on && (!late || ch[0] < late.on))
+        late = { s: "warn", on: ch[0], t: `${f.quoted} ${ch[1] ? `became ${ch[1]}` : "left the law"} on ${fmt(ch[0])}` };
+    }
+  }
+  return wrong || late || { s: "ok", t: "Correct" };
+}
+let TMT = null;
+function timeMachine(docs) {
+  const list = [...docs].sort((a, b) => a.date < b.date ? -1 : 1), r = $("#tmr");
+  const day = v => `${2015 + Math.floor(v / 12)}-${String(v % 12 + 1).padStart(2, "0")}-01`;
+  const todayV = (+TODAY.slice(0, 4) - 2015) * 12 + +TODAY.slice(5, 7) - 1;
+  const draw = () => {
+    const v = +r.value, on = v === todayV ? TODAY : day(v), st = list.map(d => tmState(d, on));
+    const live = st.filter(x => x.s !== "none").length, bad = st.filter(x => x.s === "bad" || x.s === "warn").length;
+    $("#tmdate").textContent = on === TODAY ? `Today, ${fmt(on)}` : fmt(on);
+    $("#tmcount").innerHTML = live ? `<b>${bad}</b> of ${live} files need correcting` : "No files written yet";
+    $("#tmrows").innerHTML = list.map((d, i) => `<button class="tm-row ${st[i].s}" data-doc="${esc(d.id)}"><i></i><b>${esc(d.title)}</b><span>${esc(st[i].t)}</span></button>`).join("");
+    $("#tmnote").textContent = on > TODAY ? "This is law already voted for a future date." : "";
+    $$("#tmrows .tm-row").forEach(b => b.onclick = () => { stop(); go("library"); showDoc(b.dataset.doc); });
+  };
+  const stop = () => { clearInterval(TMT); TMT = null; $("#tmplay").textContent = "Play"; };
+  r.value = todayV;
+  r.oninput = () => { stop(); draw(); };
+  $("#tmplay").onclick = () => {
+    if (TMT) return stop();
+    if (+r.value >= +r.max || +r.value === todayV) r.value = 2;
+    $("#tmplay").textContent = "Pause";
+    draw();
+    TMT = setInterval(() => { r.value = +r.value + 1; draw(); if (+r.value >= +r.max) stop(); }, 110);
+  };
+  draw();
+}
 const TASKS = {
   memo: () => { go("check"); $("#doc").value = "Note — déduction forfaitaire pour frais professionnels, revenus de 2017\n\nPour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % pour frais professionnels est limitée à 12 183 € par salarié (article 83 du CGI).\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré."; $("#docd").value = "2018-03-20"; $("#checkbtn").click(); },
   docx: () => { go("check"); $("#drop").classList.add("over"); setTimeout(() => $("#drop").classList.remove("over"), 1500); },

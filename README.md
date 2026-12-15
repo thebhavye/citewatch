@@ -26,6 +26,8 @@ And the reverse, which is what a partner actually asks the morning a finance law
 
 ![The start page](docs/home.png)
 
+![The demo library through time: drag the date and see which files need correcting](docs/timeline.png)
+
 ![The library review: 10 documents, 4 citations wrong when written, 5 out of date today](docs/library.png)
 
 ![A checked memo: each figure judged at the date its paragraph applies to](docs/check.png)
@@ -37,7 +39,7 @@ More: [client letters](docs/letters.png), [article history](docs/history.png).
 | **Library review** | Every document, ranked by what needs attention: *wrong when written*, *out of date today*, *still correct*. Open one: each citation with the paragraph highlighted, the figure, the law on the paragraph's date, the law today, the date and version that changed it, links to both Legifrance versions, and an "other documents citing this article" walk. *What changed since D* lists every cited article with a new version or a repeal, and the documents it touches; *Already voted, not yet in force* does the same for the versions the code already holds with a later start date, so a template can be fixed before the day it goes wrong. *Add a document* checks and files a new memo (~5 s); withdrawing it (`sources.retire`) retires its citations with it. *Export review* prints the review for the client file. |
 | Client letters | One editable draft per affected document: each figure to fix, the right value and its source. |
 | Ask the law | A question answered from the law in force on a date, each sentence cited `[n]` to a version, then the answer's own figures re-checked against the graph. |
-| Check a document | One-off check of a pasted text, without filing it. |
+| Check a document | Paste a text or open a .docx: wrong figures are corrected in place, with the article that proves it. |
 | Article history | An article's version timeline and every figure's value history, with the sentence that states it. |
 
 The demo library (`python asof/demo_library.py`) is a fictional firm with real law: ten memos and templates, every
