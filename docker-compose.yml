@@ -1,0 +1,26 @@
+# HydraDB graph node for Citewatch. `make up` writes the token file before starting it.
+services:
+  hydradb:
+    image: ghcr.io/hydra-db/hydradb:0.5.0
+    container_name: asof-hydradb
+    ports:
+      - "127.0.0.1:${HYDRADB_PORT:-7687}:7687"
+    environment:
+      CLOUD_PROVIDER: local
+      GRAPH_ALLOW_PLAINTEXT: "true"
+      GRAPH_NODE_LOG: warn
+      RUST_MIN_STACK: "33554432"
+      LOCAL_PATH: /store
+      GRAPH_DATA_CACHE_DIR: /tmp/hydradb-cache
+      GRAPH_AUTH_TOKEN_FILE: /run/hydradb/auth-token
+    # The store lives in a Docker volume, inside Docker's Linux VM: on Windows and macOS a host folder shared
+    # into the container is slow, and after a Docker restart its writer-lease updates fail.
+    volumes:
+      - store:/store
+      - ./.hydradb/auth-token:/run/hydradb/auth-token:ro
+    restart: unless-stopped
+
+volumes:
+  store:
+    name: asof-hydradb-store
+    external: true

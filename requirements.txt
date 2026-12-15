@@ -1,0 +1,13 @@
+# Citewatch. Python 3.12.
+# selfgraph is pinned to the commit with the check_citations fix for French elisions
+# (hydra-db/selfgraph#1590); switch to the upstream release once that PR merges.
+selfgraph @ git+https://github.com/thebhavye/selfgraph@83d8b2ec0ac1f6aff10f56122aa2a9c623f4e419
+fastapi==0.168.0
+uvicorn==0.57.0
+google-genai==3.9.0
+numpy==2.5.5
+pandas==3.1.2
+pydantic==2.14.4
+python-dotenv==1.2.4
+sentence-transformers==6.3.0
+httpx==0.29.0

@@ -1,0 +1,11 @@
+.env
+.hydradb/
+.claude/
+__pycache__/
+*.pyc
+work/
+data/
+drafts/
+screenshots/
+OSS_ISSUES_DRAFT.md
+OSS_NOTES.md
