@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Citewatch checks the French tax code citations in a firm's memos, letters and templates against the law on the date each paragraph applies to and against today's law. It shows an annotated, redlined document, a library review with filters, draft client letters and article histories, in a sober legal-publication style with light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<title>Citewatch — every legal citation, checked against the law on its date</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem("cw-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #ffffff; --ink: #14161a; --muted: #5b6268; --line: #e2e5e7; --soft: #f5f7f7;
+    --accent: #0b5d63; --accent-soft: #e7f1f1; --ok: #1d7448; --warn: #9a5800; --bad: #b3261e; --chip: #e7f1f1;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --serif: "Libre Caslon Text", Georgia, serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --pad: clamp(16px, 2vw, 40px); --wide: none;
+    --field: #ffffff; --on-accent: #ffffff; --ink2: #33383d; --ok-bg: #e5f2ea; --warn-bg: #fbefdc; --bad-bg: #fbe7e5; --mute-bg: #eef0f1;
+    --hl: #eef6f6; --mark: #fff0b8; --warn-soft: #fdf7ee; --fix-line: #b5d6c4; --fix-bg: #f3faf6; --line2: #c8cdd0; --track: #e9ecee;
+    --accent-line: #c3dedf; --accent-mid: #8cbcbf; --paper: #fcfcfa;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1416; --panel: #121b1e; --ink: #e6ecec; --muted: #93a2a6; --line: #233237; --soft: #152024;
+    --accent: #5bbec4; --accent-soft: #12292c; --ok: #55c48e; --warn: #eaa64f; --bad: #f07a70; --chip: #12292c;
+    --field: #0f181b; --on-accent: #06201f; --ink2: #c9d3d4; --ok-bg: #11301f; --warn-bg: #33250f; --bad-bg: #3a1a18; --mute-bg: #1c272a;
+    --hl: #13272a; --mark: #4a3f10; --warn-soft: #221d12; --fix-line: #2a5642; --fix-bg: #10231a; --line2: #33454b; --track: #1f2c30;
+    --accent-line: #1d4649; --accent-mid: #2e6d71; --paper: #141e21;
+    color-scheme: dark;
+  }
+  .themebtn { border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14.9px; cursor: pointer; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 var(--sans); overflow-x: clip; color: var(--ink); background: var(--bg); }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--pad); }
+
+  /* header */
+  header { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header .wrap { display: flex; align-items: center; gap: 26px; min-height: 78px; }
+  .brand span { display: none; }
+  @media (max-width: 1080px) { header .wrap { flex-wrap: wrap; padding-block: 10px; row-gap: 6px; } nav { overflow-x: auto; } .lawdate { display: none; } }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand b { font: 700 32px/1 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+  .brand span { color: var(--muted); font-size: 15.5px; }
+  nav { display: flex; gap: 2px; align-self: stretch; white-space: nowrap; }
+  nav button { border: 0; background: none; padding: 0 14px; font: inherit; font-size: 16.7px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  nav button:hover { color: var(--ink); }
+  nav button.on { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .lawdate { margin-left: auto; font-size: 14.9px; color: var(--muted); }
+  .lawdate b { color: var(--ink); }
+  main { padding-top: 22px; padding-bottom: 60px; }
+
+  /* controls */
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  input, textarea, select { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); }
+  input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input.q { flex: 1 1 520px; }
+  input.d { width: 150px; }
+  textarea { width: 100%; min-height: 170px; resize: vertical; }
+  button.go { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 6px; padding: 10px 18px; min-height: 40px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  button.go.ghost { background: var(--field); color: var(--accent); }
+  button.go.sm { padding: 5px 11px; font-size: 14.9px; }
+  button.go:disabled { opacity: .5; cursor: wait; }
+  .chipbtn { border: 1px solid var(--line); background: var(--field); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 14.9px; cursor: pointer; color: var(--ink); }
+  .chipbtn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .hint { color: var(--muted); font-size: 14.9px; margin: 8px 0 0; }
+  .hint a { cursor: pointer; text-decoration: underline dotted; }
+
+  /* cards */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .card h2 { font-size: 17.2px; color: var(--ink); margin: 0 0 12px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .answer { font-size: 16.5px; white-space: pre-wrap; }
+  .cite { display: inline-block; background: var(--chip); color: var(--accent); border-radius: 4px; padding: 0 5px; font-size: 14.4px; font-weight: 600; cursor: pointer; }
+  .meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 14.9px; margin-top: 10px; align-items: center; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 14.4px; font-weight: 600; white-space: nowrap; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); } .b-warn { background: var(--warn-bg); color: var(--warn); } .b-bad { background: var(--bad-bg); color: var(--bad); } .b-mute { background: var(--mute-bg); color: var(--muted); }
+  .src { border-top: 1px solid var(--line); padding: 10px 0; }
+  .src:first-of-type { border-top: 0; }
+  .src.hl { background: var(--hl); margin: 0 -18px; padding: 10px 18px; }
+  .src b { font-family: var(--serif); font-size: 17.8px; font-weight: 400; }
+  .mono { font-family: var(--mono); font-size: 14.4px; color: var(--muted); }
+  .via { font-size: 14.4px; color: var(--muted); }
+  ol.path { margin: 0; padding-left: 20px; font-size: 15.5px; }
+  ol.path li { margin: 4px 0; }
+  .fig { border-left: 3px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .fig.ok { border-color: var(--ok); } .fig.outdated, .fig.premature, .fig.not_in_force_text { border-color: var(--bad); }
+  blockquote { margin: 8px 0; padding: 8px 12px; background: var(--soft); border-left: 3px solid var(--line); border-radius: 0 4px 4px 0; font-size: 16.1px; color: var(--ink2); }
+  .err { color: var(--bad); margin-top: 14px; }
+  .spin { color: var(--muted); margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13.2px; text-transform: uppercase; letter-spacing: .05em; }
+  tr.cur td { background: var(--hl); font-weight: 600; }
+  .tl { display: flex; height: 26px; border-radius: 4px; overflow: hidden; margin: 6px 0 14px; border: 1px solid var(--line); }
+  .tl div { border-right: 1px solid var(--panel); min-width: 2px; }
+  .finding { border-top: 1px solid var(--line); padding: 12px 0; }
+  .finding:first-child { border-top: 0; }
+  pre.diff { font-family: var(--mono); font-size: 13.8px; background: var(--soft); padding: 8px; overflow-x: auto; white-space: pre-wrap; }
+  footer { color: var(--muted); font-size: 14.4px; padding-bottom: 30px; }
+  mark { background: var(--mark); padding: 0 2px; border-radius: 2px; }
+  del { background: var(--bad-bg); color: var(--bad); text-decoration: line-through; padding: 0 2px; border-radius: 2px; }
+  ins { background: var(--ok-bg); color: var(--ok); text-decoration: none; font-weight: 600; padding: 0 2px; border-radius: 2px; }
+
+  /* library */
+  .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar .grow { flex: 1; }
+  .reviewon { display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px 6px 12px; font-size: 15.5px; }
+  .reviewon.future { border-color: var(--warn); background: var(--warn-soft); }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+  @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .tile:hover { border-color: var(--line2); }
+  .tile.on { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .tile b { display: block; font: 400 32px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 14.9px; }
+  .tile.bad b { color: var(--bad); } .tile.warn b { color: var(--warn); } .tile.ok b { color: var(--ok); }
+  .lib { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(320px, 420px); gap: 16px; align-items: start; }
+  @media (max-width: 1360px) { .lib { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); } .rail { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } }
+  @media (max-width: 860px) { .lib, .rail { grid-template-columns: 1fr; } }
+  .rail { display: flex; flex-direction: column; gap: 16px; }
+  .doclist { padding: 0; overflow: hidden; position: sticky; top: 80px; max-height: calc(100vh - 100px); display: flex; flex-direction: column; }
+  .doclist .search { padding: 10px; border-bottom: 1px solid var(--line); }
+  .doclist .search input { width: 100%; }
+  .doclist .items { overflow-y: auto; }
+  .doc { padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; border-left: 3px solid transparent; }
+  .doc:hover { background: var(--soft); } .doc.on { background: var(--accent-soft); border-left-color: var(--accent); }
+  .doc .t { font-weight: 600; font-size: 16.1px; } .doc .s { color: var(--muted); font-size: 14.4px; }
+  .doc .bar { height: 4px; border-radius: 2px; background: var(--track); margin-top: 6px; overflow: hidden; }
+  .doc .bar i { display: block; height: 100%; background: var(--ok); }
+  .dochead { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .dochead h3 { margin: 2px 0 6px; font: 400 24px/1.25 var(--serif); }
+  .progress { font-size: 14.9px; color: var(--muted); }
+  .cit { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-top: 12px; }
+  .cit.done { opacity: .62; }
+  .cit .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .cit .top .r { margin-left: auto; font-size: 14.9px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .fix { margin-top: 8px; border: 1px dashed var(--fix-line); background: var(--fix-bg); border-radius: 6px; padding: 8px 12px; font-size: 16.1px; }
+  .fix .lbl { font-size: 13.2px; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); font-weight: 700; margin-bottom: 2px; }
+  .figs td { font-size: 15.5px; }
+  .note { color: var(--bad); font-size: 15.5px; margin: 6px 0; }
+  .chg { border-top: 1px solid var(--line); padding: 10px 0; font-size: 16.1px; }
+  .chg:first-of-type { border-top: 0; }
+  details.card summary { cursor: pointer; font-weight: 600; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .form textarea { grid-column: 1 / -1; min-height: 150px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 16.1px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
+  .toast.on { opacity: 1; }
+  .empty { color: var(--muted); padding: 18px 14px; font-size: 16.1px; }
+  /* home */
+  .brand { cursor: pointer; }
+  .go.big { padding: 12px 22px; font-size: 17.8px; min-height: 46px; }
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 72px); align-items: center; padding: clamp(12px, 3vw, 44px) 0 clamp(24px, 3vw, 40px); }
+  @media (max-width: 1000px) { .intro { grid-template-columns: minmax(0, 1fr); } }
+  .intro h1 { font: 400 clamp(32px, 3.4vw, 52px)/1.08 var(--serif); letter-spacing: -.015em; margin: 0 0 18px; color: var(--ink); }
+  .intro .lead { font-size: 17px; color: var(--ink2); max-width: 62ch; margin: 0 0 24px; }
+  .stat { margin: 22px 0 0; color: var(--muted); font-size: 17.2px; max-width: 62ch; }
+  .stat b { color: var(--accent); font-weight: 700; }
+  .sheet { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: clamp(18px, 2.4vw, 32px); box-shadow: 0 24px 48px -28px rgba(10, 30, 32, .35); }
+  .sheet-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 14.9px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; }
+  .sheet-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; padding: 10px 0; }
+  @media (max-width: 640px) { .sheet-row { grid-template-columns: minmax(0, 1fr); } }
+  .sheet-row p { margin: 0; font: 400 16.5px/1.75 var(--serif); color: var(--ink); }
+  .ok-fig { background: var(--ok-bg); border-bottom: 2px solid var(--ok); padding: 0 2px; }
+  .cite-a { color: var(--accent); }
+  .note { font-size: 15.5px; line-height: 1.5; color: var(--ink2); border-left: 2px solid var(--line2); padding: 2px 0 2px 12px; }
+  .note b { display: block; font-size: 15.5px; }
+  .note.bad b { color: var(--bad); } .note.ok b { color: var(--ok); }
+  .note a { display: inline-block; margin-top: 4px; font-size: 14.9px; }
+  .sheet figcaption { color: var(--muted); font-size: 14.9px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 48px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 26px 0; }
+  @media (max-width: 760px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+  .figs b { display: block; font: 400 clamp(34px, 3vw, 46px)/1.05 var(--serif); color: var(--accent); margin-bottom: 6px; }
+  .figs span { color: var(--muted); font-size: 16.7px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); padding-top: 8px; }
+  @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  h2.sec { font: 400 24px/1.25 var(--serif); margin: 26px 0 12px; color: var(--ink); }
+  p.sub { color: var(--muted); margin: 0 0 14px; }
+  .tasklist { border-top: 1px solid var(--line); }
+  .trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 4px; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+  .trow b { font-weight: 600; font-size: 17.8px; }
+  .trow span { grid-column: 1; color: var(--muted); font-size: 16.1px; }
+  .trow i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; color: var(--accent); font-size: 18px; transition: transform .15s; }
+  .trow:hover b { color: var(--accent); } .trow:hover i { transform: translateX(3px); }
+  .trow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bars > div { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 4.5em; gap: 12px; align-items: center; padding: 7px 0; font-size: 16.7px; }
+  .bars b { text-align: right; font-variant-numeric: tabular-nums; }
+  .bars .us { color: var(--accent); font-weight: 600; }
+  .bar3 { height: 10px; background: var(--track); border-radius: 2px; overflow: hidden; }
+  .bar3 i { display: block; height: 100%; background: var(--line2); }
+  .bars .us .bar3 i { background: var(--accent); }
+  .howto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; }
+  .howto b { display: block; font-weight: 600; }
+  .howto span { color: var(--muted); font-size: 16.1px; }
+  @media (prefers-reduced-motion: reduce) { .trow i { transition: none; } }
+  .lede { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); padding: 22px 0 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); font-size: 17.2px; }
+  .lede b { color: var(--ink); font-weight: 600; }
+  .legend { display: inline-flex; gap: 6px; flex-wrap: wrap; margin: 0 6px; }
+  /* check */
+  .drop { display: block; border: 2px dashed var(--line2); border-radius: 10px; padding: 14px; text-align: center; color: var(--muted); background: var(--soft); cursor: pointer; font-size: 16.1px; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .ckgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+  @media (max-width: 1100px) { .ckgrid { grid-template-columns: 1fr; } }
+  .annot { white-space: pre-wrap; font-family: var(--serif); font-size: 17.8px; line-height: 1.7; }
+  .annot .g { background: var(--ok-bg); border-bottom: 2px solid var(--ok); } .annot .r { background: var(--bad-bg); border-bottom: 2px solid var(--bad); cursor: help; }
+  .annot .a { color: var(--accent); font-weight: 600; }
+  .sumrow { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  /* letters */
+  .letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 16px; }
+  @media (max-width: 640px) { .letters { grid-template-columns: 1fr; } }
+  .letter textarea { min-height: 260px; font-family: var(--serif); font-size: 16.7px; line-height: 1.55; }
+  .letter.sent { opacity: .6; }
+  @media print { header, footer, .doclist, .noprint, .tiles, .rail, .toolbar { display: none !important; } .lib { display: block; } body { background: var(--field); } .cit { break-inside: avoid; } }
+
+  /* home, v5 */
+  .hero { min-height: calc(100vh - 79px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 0 90px; position: relative; }
+  .hero-name { font: 700 clamp(64px, 9vw, 128px)/1 var(--serif); letter-spacing: -.02em; margin: 0 0 18px; color: var(--ink); }
+  .hero-line { font: 400 clamp(26px, 2.6vw, 38px)/1.25 var(--serif); margin: 0 0 18px; color: var(--ink); }
+  .hero-sub { font-size: clamp(18px, 1.35vw, 21px); color: var(--muted); max-width: 760px; margin: 0 0 34px; line-height: 1.55; }
+  .hero-cta { justify-content: center; gap: 14px; }
+  .go.big { font-size: 18px; padding: 15px 28px; border-radius: 10px; }
+  .down { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); background: var(--panel); animation: bob 2.2s ease-in-out infinite; }
+  .down:hover { border-color: var(--accent); }
+  @keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+  @media (prefers-reduced-motion: reduce) { .down { animation: none; } }
+  .band { max-width: 1180px; margin: 0 auto; padding: 72px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  .band-h { font: 400 clamp(30px, 2.6vw, 40px)/1.2 var(--serif); margin: 0 0 28px; text-align: center; }
+  .band-sub { text-align: center; color: var(--muted); font-size: 17px; margin: -12px auto 30px; max-width: 720px; }
+  .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .job { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px 26px 24px; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 10px; min-height: 200px; transition: border-color .15s, transform .15s; }
+  .job b { font: 600 21px/1.3 var(--sans); }
+  .job span { color: var(--muted); font-size: 17px; flex: 1; }
+  .job i { font-style: normal; color: var(--accent); font-size: 24px; }
+  .job:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .job:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 900px) { .jobs { grid-template-columns: 1fr; } .job { min-height: 0; } }
+  #homestats { text-align: center; margin: 26px auto 0; font-size: 17px; max-width: none; }
+  .band .sheet { max-width: 980px; margin: 0 auto; }
+  .band .bars { max-width: 860px; margin: 0 auto 40px; }
+  .band .figs { max-width: 980px; margin: 0 auto; }
+  footer { display: none; }
+
+  /* check stage, v5 */
+  .stage { max-width: 980px; margin: 0 auto; padding: 56px 0 24px; }
+  .stage-h { font: 400 clamp(36px, 3vw, 48px)/1.15 var(--serif); margin: 0 0 10px; text-align: center; }
+  .stage-sub { text-align: center; color: var(--muted); font-size: 19px; margin: 0 auto 30px; max-width: 760px; }
+  .stage .drop { padding: 22px; font-size: 17px; border-radius: 12px; }
+  .bigdoc { min-height: 300px; margin-top: 14px; font-size: 17px; line-height: 1.6; padding: 16px 18px; border-radius: 12px; }
+  .stage-row { margin-top: 16px; gap: 16px; align-items: center; justify-content: center; }
+  .datefield { font-size: 17px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .datefield .d { font-size: 17px; padding: 10px 12px; width: 190px; }
+  .stage-row .hint { font-size: 17px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand" data-home title="Back to the start page"><b>Citewatch</b><span>every citation, checked against the law on its date</span></div>
+    <nav>
+      <button data-tab="home" class="on">Start here</button>
+      <button data-tab="library">Library review</button>
+      <button data-tab="check">Check a document</button>
+      <button data-tab="letters">Client letters</button>
+      <button data-tab="ask">Ask the law</button>
+      <button data-tab="article">Article history</button>
+    </nav>
+    <div class="lawdate" id="lawdate"></div>
+    <button class="themebtn" id="themebtn" title="Switch between light and dark mode"></button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="tab-home">
+    <div class="hero">
+      <h1 class="hero-name">Citewatch</h1>
+      <p class="hero-line">Is what your firm wrote still the law?</p>
+      <p class="hero-sub">Citewatch reads every French tax code citation in your memos, letters and templates, and checks each figure against the law in force on the date it applies to, and against today's.</p>
+      <div class="row hero-cta"><button class="go big" data-go="check">Check a document</button>
+        <button class="go ghost big" data-go="library">Open the demo library</button></div>
+      <a class="down" href="#start" aria-label="See what you can do">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+    <div id="start" class="band">
+      <h2 class="band-h">What do you want to do?</h2>
+      <div class="jobs">
+        <button class="job" data-task="memo"><b>Check a memo before it goes out</b><span>Paste it or drop a Word file. Every figure is checked at its own date, and you get a corrected copy.</span><i>→</i></button>
+        <button class="job" data-task="future"><b>Review every document on a date</b><span>See what is already wrong today, and what a voted change will break on 1 January 2028.</span><i>→</i></button>
+        <button class="job" data-task="letters"><b>Tell the clients affected</b><span>One editable letter per client: each figure to fix, the right value, and its source.</span><i>→</i></button>
+      </div>
+      <p class="stat" id="homestats">Reading the demo library…</p>
+    </div>
+
+    <div class="band">
+      <h2 class="band-h">What a check looks like</h2>
+      <figure class="sheet" aria-label="A memo as Citewatch annotates it">
+        <div class="sheet-head"><span>Note to M. Barreau</span><span>20 March 2018</span></div>
+        <div class="sheet-row">
+          <p>Pour l'imposition des revenus de 2017, la déduction forfaitaire de <span class="ok-fig">10 %</span> pour frais professionnels est limitée à <del>12 183 €</del> <ins>12 305 €</ins> par salarié (<span class="cite-a">article 83 du CGI</span>).</p>
+          <aside class="note bad"><b>Wrong when written.</b> 2017 income is taxed under the 2018 finance law. On 30 June 2018 article 83 caps the deduction at 12 305 €; 12 183 € is the previous value.
+            <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037099957" target="_blank" rel="noopener">Version in force, Legifrance</a></aside>
+        </div>
+        <div class="sheet-row">
+          <p>En 2023, l'<span class="cite-a">article 1729 du CGI</span> prévoit une majoration de <span class="ok-fig">40 %</span> en cas de manquement délibéré.</p>
+          <aside class="note ok"><b>Still correct.</b> Read at 31 December 2023, the end of the year the paragraph states.</aside>
+        </div>
+        <figcaption>A real result from the checker, on a sample memo.</figcaption>
+      </figure>
+    </div>
+
+    <div class="band">
+      <h2 class="band-h">Measured on a public benchmark</h2>
+      <p class="band-sub">FiscalQA Pro, the official 209 scored questions. Same text, same LLM, same five articles of context. Every number reruns with <span class="mono">make eval</span>.</p>
+      <div class="bars">
+        <div><span>Vector RAG, today's text</span><div class="bar3"><i style="width:.5%"></i></div><b>0.5 %</b></div>
+        <div><span>Vector RAG, every version</span><div class="bar3"><i style="width:24.4%"></i></div><b>24.4 %</b></div>
+        <div><span>Vector RAG, filtered by date</span><div class="bar3"><i style="width:71.3%"></i></div><b>71.3 %</b></div>
+        <div class="us"><span>Citewatch, temporal graph</span><div class="bar3"><i style="width:97.6%"></i></div><b>97.6 %</b></div>
+      </div>
+      <div class="figs">
+        <div><b>20,571</b><span>dated versions of 3,696 tax code articles, with 9,951 figures and their value history</span></div>
+        <div><b>$0.0017</b><span>per question, same model and same text as the vector baselines</span></div>
+        <div><b>3.4 s</b><span>median answer time, every answer with its path and Legifrance sources</span></div>
+      </div>
+      <p class="band-sub" style="margin-top:34px">Graph: SelfGraph on HydraDB, every Legifrance version of every article. Citewatch is a research aid, not legal advice: every verdict links the official version.</p>
+    </div>
+  </section>
+
+  <section id="tab-library" hidden>
+    <div class="lede"><div><b>Your firm's documents, every citation checked.</b> Click a count to filter, or pick a date to see what a future change breaks.</div></div>
+    <div class="toolbar">
+      <div class="reviewon" id="reviewon">Review against the law in force on
+        <input class="d" id="refdate" type="date">
+        <button class="chipbtn" data-ref="today">today</button>
+        <button class="chipbtn" data-ref="2027-01-01">1 Jan 2027</button>
+        <button class="chipbtn" data-ref="2028-01-01">1 Jan 2028</button>
+      </div>
+      <div class="grow"></div>
+      <button class="go ghost" id="csvbtn">Export all findings (CSV)</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="lib">
+      <div class="card doclist">
+        <div class="search"><input id="search" placeholder="Search title, client or article…"></div>
+        <div class="items" id="doclist"><p class="spin" style="padding:0 14px">Reading the library from the graph…</p></div>
+      </div>
+      <div id="docview"></div>
+      <div class="rail noprint">
+        <div class="card">
+          <h2>Voted, not yet in force</h2>
+          <div id="futout"><p class="spin">Reading versions with a later start date…</p></div>
+        </div>
+        <div class="card">
+          <h2>Law changes since a date</h2>
+          <div class="row"><input class="d" id="since" type="date" value="2025-01-01"><button class="go sm" id="chgbtn">Show</button></div>
+          <div id="chgout"></div>
+        </div>
+        <details class="card">
+          <summary>Add a document to the library</summary>
+          <div class="form">
+            <input id="ntitle" placeholder="title"><input id="nclient" placeholder="client">
+            <input id="ndate" type="date" title="document date">
+            <select id="nkind"><option value="note">note</option><option value="memo">memo</option><option value="template">template</option><option value="letter">letter</option></select>
+            <textarea id="ntext" placeholder="Paste the memo, letter or template. Every CGI article it cites is checked at the date each paragraph applies to, then against the law in force on the review date."></textarea>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="go" id="addbtn">Check and add</button></div>
+          <div id="addout"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-letters" hidden>
+    <div class="lede"><div><b>One draft letter per client</b><span id="letref"></span>, in French: edit it here, then copy it or open it in your mail app.</div></div>
+    <div class="toolbar"><span id="letcount" class="via"></span><div class="grow"></div>
+      <label class="via"><input type="checkbox" id="showsent"> show letters marked sent</label></div>
+    <div class="letters" id="letters"><p class="spin">Reading the library…</p></div>
+  </section>
+
+  <section id="tab-ask" hidden>
+    <div class="lede"><div><b>Ask what the tax code said on any date.</b> Every figure in the answer is re-checked, with its sources.</div></div>
+    <div class="row">
+      <input class="q" id="q" placeholder="e.g. À partir de quel montant de revenus nets d'autres catégories un déficit agricole n'est-il plus imputable ?">
+      <input class="d" id="qd" type="date" title="The date to read the law at. A date written in the question wins.">
+      <button class="go" id="askbtn">Ask</button>
+    </div>
+    <p class="hint">Try: <a data-q="D'après le texte en vigueur au 30 mai 2014, à partir de quel montant total de revenus nets d'autres catégories un déficit agricole n'est-il plus imputable sur le revenu global ?">agricultural deficits, 2014</a> ·
+      <a data-q="Quel est le plafond de l'avantage en impôt procuré par le quotient familial pour chaque demi-part ?" data-d="2012-12-31">quotient familial cap, end of 2012</a> ·
+      <a data-q="Quel est le taux normal de la taxe sur la valeur ajoutée ?" data-d="2010-06-01">standard VAT rate, 2010</a></p>
+    <div id="askout"></div>
+  </section>
+
+  <section id="tab-check" hidden>
+    <div class="stage">
+      <h1 class="stage-h">Check a document</h1>
+      <p class="stage-sub">Paste a memo, letter or opinion, or drop a Word file. Each tax code citation is read at the date its paragraph applies to.</p>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".docx,.txt,.md,text/plain" hidden>
+        <b>Drop a .docx, .txt or .md file here</b>, or click to choose one</label>
+      <textarea id="doc" class="bigdoc" placeholder="…or paste the text here. Example: « Pour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % est limitée à 12 183 € (article 83 du CGI). »"></textarea>
+      <div class="row stage-row">
+        <label class="datefield">Written on <input class="d" id="docd" type="date" title="document date"></label>
+        <button class="go big" id="checkbtn">Check citations</button>
+        <a class="hint" id="sample" style="cursor:pointer;margin:0">or load a sample note</a>
+      </div>
+    </div>
+    <div id="checkout"></div>
+  </section>
+
+  <section id="tab-article" hidden>
+    <div class="lede"><div><b>Every version of one article</b>, and every value each figure held.</div></div>
+    <div class="row">
+      <input id="anum" placeholder="article, e.g. 50-0" style="width:220px">
+      <input class="d" id="adate" type="date" title="as of">
+      <button class="go" id="artbtn">Show history</button>
+      <span class="hint" style="margin:0">Try: <a data-art="156">156</a> · <a data-art="278">278</a> · <a data-art="1647 B sexies">1647 B sexies</a> · <a data-art="197">197</a></span>
+    </div>
+    <div id="artout"></div>
+  </section>
+</main>
+<footer class="wrap">Graph: SelfGraph on HydraDB, one IN_FORCE fact per Legifrance version, one HAS_VALUE fact per value a figure held, superseded at the date the next one took effect.
+  Text: Legifrance (LEGI), via the FiscalQA Pro corpus. Citewatch is a research aid, not legal advice: open the linked version before relying on it.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const TODAY = new Date().toISOString().slice(0, 10);
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1800); };
+const TABS = ["home", "library", "check", "letters", "ask", "article"];
+function go(tab) {
+  if (!TABS.includes(tab)) tab = "home";
+  $$("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+  TABS.forEach(t => $("#tab-" + t).hidden = t !== tab);
+  if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
+  if (tab === "letters") renderLetters();
+  window.scrollTo({top: 0});
+}
+$$("nav button").forEach(b => b.onclick = () => go(b.dataset.tab));
+$$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelector(".down").onclick = (e) => { e.preventDefault(); document.getElementById("start").scrollIntoView({ behavior: "smooth" }); };
+$("[data-home]").onclick = () => go("home");
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.text()).slice(0, 300));
+  return r.json();
+}
+async function get(url) { const r = await fetch(url); if (!r.ok) throw new Error((await r.text()).slice(0, 300)); return r.json(); }
+const STATUS = {ok: ["b-ok", "matches the law in force"], outdated: ["b-bad", "outdated figure"], premature: ["b-bad", "figure not yet in force"],
+  not_in_force_text: ["b-bad", "not in the text in force"], figure_mismatch: ["b-bad", "figure does not match"], not_in_force: ["b-bad", "article not in force"],
+  unknown_article: ["b-mute", "unknown article"], no_figure: ["b-mute", "no figure to check"]};
+const badge = s => { const [c, t] = STATUS[s] || ["b-mute", s]; return `<span class="badge ${c}">${esc(t)}</span>`; };
+const fmt = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : "";
+
+// ---- Ask ------------------------------------------------------------------------------------------
+$$("[data-q]").forEach(a => a.onclick = () => { $("#q").value = a.dataset.q; $("#qd").value = a.dataset.d || ""; ask(); });
+$("#askbtn").onclick = ask; $("#q").onkeydown = e => e.key === "Enter" && ask();
+async function ask() {
+  const q = $("#q").value.trim(); if (!q) return;
+  $("#askbtn").disabled = true; $("#askout").innerHTML = `<p class="spin">Reading the graph as of the date, then answering…</p>`;
+  try { renderAnswer(await post("/api/ask", {question: q, date: $("#qd").value.trim() || null})); }
+  catch (e) { $("#askout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("#askbtn").disabled = false;
+}
+function renderAnswer(r) {
+  const v = r.verification;
+  const verdict = v.verdict === "verified" ? `<span class="badge b-ok">every figure verified against the graph</span>`
+    : v.verdict === "check" ? `<span class="badge b-bad">a figure does not match the law in force: see below</span>`
+    : `<span class="badge b-mute">no figure to verify</span>`;
+  const answer = esc(r.answer).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, ns) => ns.split(/\s*,\s*/).map(n => `<span class="cite" data-n="${n}">[${n}]</span>`).join(""));
+  const srcs = r.sources.map(s => `<div class="src" id="src-${s.n}">
+      <span class="cite">[${s.n}]</span> <b>Article ${esc(s.num)} CGI</b>
+      ${r.verification.sources_cited.includes(s.num) ? '<span class="badge b-ok">cited</span>' : ''}<br>
+      <span class="mono">${esc(s.version_id)}</span> · in force ${esc(s.in_force_from)} → ${esc(s.in_force_to || "today")} ·
+      <a href="${esc(s.url)}" target="_blank" rel="noopener">Legifrance</a><br>
+      <span class="via">found by: ${esc(s.via)} · graph fact <span class="mono">${esc(s.graph_relation)}</span></span></div>`).join("");
+  const figs = v.figures.map(f => `<div class="fig ${esc(f.status)}">${badge(f.status)} <b>${esc(f.quoted)}</b> (article ${esc(f.article)})
+      ${f.parameter ? `<div class="via">parameter: “${esc(f.parameter)}”, value in force: ${esc(f.in_force)}</div>` : ""}
+      ${f.correction ? `<div><b>Correction:</b> ${esc(f.correction)}</div>` : ""}
+      ${f.evidence ? `<blockquote>“${esc(f.evidence.quote)}”<br><span class="mono">${esc(f.evidence.source_id)}</span></blockquote>` : ""}</div>`).join("")
+    || `<p class="via">The answer quotes no figure next to an article citation.</p>`;
+  const cc = v.citations;
+  const ccTxt = (cc.unknown.length || cc.uncited.length || cc.unsupported.length)
+    ? `<p class="via">SelfGraph check_citations: ${cc.uncited.length} sentence(s) without a source, ${cc.unsupported.length} with words not in their source${cc.unknown.length ? ", unknown sources " + cc.unknown.join(", ") : ""}.</p>`
+    : `<p class="via">SelfGraph check_citations: every sentence cites a source that holds its words.</p>`;
+  const p = r.path;
+  const path = `<ol class="path">
+      <li>Date read: <b>${esc(r.date)}</b> (${esc(r.date_source)})</li>
+      ${p.named_in_question.length ? `<li>Articles named in the question: ${p.named_in_question.map(esc).join(", ")}</li>` : ""}
+      ${(p.parameter_hits || []).length ? `<li>Parameter index: ${(p.parameter_hits).map(h => `article ${esc(h.article)} “${esc(h.name.split(" : ").pop())}”`).join("; ")}</li>` : ""}
+      <li>For each article, <span class="mono">neighbors(article, IN_FORCE, as_of=${esc(r.date)})</span> gave the version in force${p.not_in_force_on_date.length ? `; not in force that day: ${p.not_in_force_on_date.map(esc).join(", ")}` : ""}</li>
+      ${p.followed_citations.length ? `<li>Followed REFERS_TO from the top article to: ${p.followed_citations.map(esc).join(", ")}</li>` : ""}
+      ${(p.parameters_in_force || []).length ? `<li>Top article's parameters in force: ${p.parameters_in_force.slice(0, 4).map(x => `${esc(x.parameter.split(" : ").pop())} = <b>${esc(x.value)}</b>`).join("; ")}${p.parameters_in_force.length > 4 ? " …" : ""}</li>` : ""}
+      <li>Answer verified: every cited article and figure re-read from the graph as of ${esc(r.date)}</li></ol>`;
+  $("#askout").innerHTML = `<div class="grid">
+    <div>
+      <div class="card"><h2>Answer as of ${esc(r.date)}</h2><div class="answer">${answer}</div>
+        <div class="meta">${verdict}<span>${r.seconds.total}s (retrieve ${r.seconds.retrieve}s, answer ${r.seconds.generate}s, verify ${r.seconds.verify}s)</span><span>$${r.cost_usd.toFixed(5)}</span></div></div>
+      <div class="card" style="margin-top:14px"><h2>Verification</h2>${figs}${ccTxt}</div>
+      <div class="card" style="margin-top:14px"><h2>Path</h2>${path}</div>
+    </div>
+    <div class="card"><h2>Sources: the law in force on ${esc(r.date)}</h2>${srcs}</div></div>`;
+  $$(".answer .cite").forEach(c => c.onclick = () => {
+    $$(".src").forEach(s => s.classList.remove("hl"));
+    const s = $("#src-" + c.dataset.n); if (s) { s.classList.add("hl"); s.scrollIntoView({block: "nearest", behavior: "smooth"}); }
+  });
+}
+
+// ---- Check ----------------------------------------------------------------------------------------
+$("#sample").onclick = () => {
+  $("#doc").value = "Note au client\n\nPour l'imposition des revenus de 2007, l'article 156 du CGI permet d'imputer les déficits agricoles sur le revenu global lorsque le total des revenus nets d'autres sources n'excède pas 76 300 euros.\n\nPour l'année 2012, le seuil de l'article 156 du CGI applicable aux déficits agricoles était de 32 100 €.\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré.";
+  $("#docd").value = "2024-01-15";
+};
+const BADFIG = new Set(["outdated", "premature", "figure_mismatch", "not_in_force_text"]);
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// The paragraphs a finding speaks about: those citing its article and quoting the figure.
+const paraHas = (para, f, x) => new RegExp("art(icle|\\.)?\\s*" + reEsc(f.article) + "(?![\\w-])", "i").test(para) && para.includes(x.quoted);
+const fixable = x => BADFIG.has(x.status) && /\d/.test(x.in_force || "") && x.in_force !== x.quoted;
+let CHECKED = null;
+function checkCorrected(text, findings) {
+  return text.split("\n").map(para => {
+    let out = para;
+    for (const f of findings) for (const x of f.figures || []) if (fixable(x) && paraHas(para, f, x)) out = out.split(x.quoted).join(x.in_force);
+    return out;
+  }).join("\n");
+}
+function checkAnnotated(text, findings, redline) {
+  return text.split("\n").map(para => {
+    const marks = new Map();
+    for (const f of findings) for (const x of f.figures || []) if (paraHas(para, f, x)) marks.set(x.quoted, [x, f]);
+    let html = esc(para).replace(/(art(?:icle|\.)\s*[0-9][0-9A-Za-z\- ]*?\s+(?:du\s+)?(?:CGI|code général des impôts))/gi, '<span class="a">$1</span>');
+    const keys = [...marks.keys()].sort((a, b) => b.length - a.length);
+    if (keys.length) html = html.replace(new RegExp(keys.map(k => reEsc(esc(k))).join("|"), "g"), m => {
+      const [x, f] = marks.get(keys.find(k => esc(k) === m));
+      const bad = BADFIG.has(x.status), tip = esc(bad ? (x.correction || x.diagnosis || x.status) : `matches the law on ${f.governing_date}`);
+      return bad && redline && fixable(x) ? `<del>${m}</del> <ins>${esc(x.in_force)}</ins>` : `<span class="${bad ? "r" : "g"}" title="${tip}">${m}</span>`;
+    });
+    return html;
+  }).join("\n");
+}
+$("#checkbtn").onclick = async () => {
+  const text = $("#doc").value.trim(); if (!text) { $("#doc").focus(); return; }
+  $("#checkbtn").disabled = true; $("#checkout").innerHTML = `<p class="spin">Reading every cited article as of its date…</p>`;
+  try {
+    const r = await post("/api/check", {text, date: $("#docd").value.trim() || null});
+    CHECKED = {text, findings: r.findings, date: $("#docd").value.trim() || TODAY};
+    const figs = r.findings.flatMap(f => f.figures || []), bad = figs.filter(x => BADFIG.has(x.status)).length;
+    const artBad = r.findings.filter(f => !(f.figures || []).length && !["ok", "no_figure"].includes(f.status)).length;
+    const nfix = figs.filter(fixable).length;
+    const findings = r.findings.map(f => `<div class="finding">${badge(f.status)} <b>article ${esc(f.article)} CGI</b> read at <b>${esc(f.governing_date)}</b> <span class="via">(${esc(f.date_source)})</span>
+        ${f.version ? `<div class="mono">version ${esc(f.version.version_id)} · ${esc(f.version.from)} → ${esc(f.version.to)} · <a href="${esc(f.url)}" target="_blank" rel="noopener">Legifrance</a></div>` : ""}
+        ${(f.figures || []).map(x => `<div class="fig ${esc(x.status)}">${badge(x.status)} <b>${esc(x.quoted)}</b>${fixable(x) ? ` → <b style="color:var(--ok)">${esc(x.in_force)}</b>` : ""}
+            ${x.correction ? `<div>${esc(x.correction)}</div>` : ""}
+            ${x.diagnosis ? `<div>${esc(x.diagnosis)}</div>` : ""}
+            ${x.evidence ? `<blockquote>“${esc(x.evidence.quote)}”</blockquote>` : ""}
+            ${x.diff ? `<pre class="diff">${esc(x.diff)}</pre>` : ""}</div>`).join("")}
+        <details><summary class="via">path (${f.path.length} steps) · ${f.chain.length} versions${f.case_law.length ? ` · ${f.case_law.length} decisions applied this version` : ""}</summary>
+          <ol class="path">${f.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
+          ${f.case_law.length ? `<p class="via">Case law on this version: ${f.case_law.map(j => `<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.id)}</a>`).join(", ")}</p>` : ""}</details></div>`).join("");
+    const first = (text.split("\n").find(l => l.trim()) || "Document").trim();
+    const nprob = bad + artBad;
+    $("#checkout").innerHTML = !r.findings.length ? `<div class="card" style="margin-top:18px"><p class="empty">No citation of the CGI found. Write citations as “article 156 du CGI” or “art. 1729 CGI”.</p></div>` : `
+      <div class="ckgrid">
+        <div>
+          <div class="card"><div class="sumrow">${nprob ? `<span class="badge b-bad">${nprob} problem${nprob > 1 ? "s" : ""} found</span>` : `<span class="badge b-ok">every figure matches the law at its date</span>`}
+            <span class="badge b-mute">${r.findings.length} citation${r.findings.length > 1 ? "s" : ""} · ${figs.length} figure${figs.length > 1 ? "s" : ""} · ${r.seconds}s</span></div>
+            <h2>Your document, annotated</h2><div class="annot">${checkAnnotated(text, r.findings, false)}</div>
+            <p class="via">Green: matches the law on the date its paragraph is about. Red: does not (hover for why). Blue: the citations read.</p></div>
+          ${nfix ? `<div class="card" style="margin-top:14px"><h2>Corrected version · ${nfix} figure${nfix > 1 ? "s" : ""} replaced</h2><div class="annot">${checkAnnotated(text, r.findings, true)}</div>
+            <div class="row" style="margin-top:10px"><button class="go sm" id="cpfixed">Copy corrected text</button><button class="go ghost sm" id="usefixed">Put it in the editor and check again</button></div></div>` : ""}
+          <div class="card" style="margin-top:14px"><h2>Keep it under watch</h2><p class="via" style="margin-top:0">Add it to the library: it is re-checked on every review date and listed when a law it cites changes.</p>
+            <div class="row"><input id="wtitle" value="${esc(first.slice(0, 90))}" style="flex:1 1 260px"><input id="wclient" placeholder="client" style="width:200px">
+              <button class="go sm" id="watchbtn">Add to library</button></div><div id="watchout"></div></div>
+        </div>
+        <div class="card"><h2>Each citation, read at its own date</h2>${findings}</div>
+      </div>`;
+    const cp = $("#cpfixed"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(checkCorrected(text, r.findings)); toast("Corrected text copied"); };
+    const use = $("#usefixed"); if (use) use.onclick = () => { $("#doc").value = checkCorrected(text, r.findings); $("#checkbtn").click(); };
+    const wb = $("#watchbtn"); if (wb) wb.onclick = async () => {
+      wb.disabled = true; $("#watchout").innerHTML = `<p class="spin">Storing each citation in the graph…</p>`;
+      try {
+        const a = await post("/api/library", {title: $("#wtitle").value.trim() || first, client: $("#wclient").value.trim(), date: CHECKED.date, kind: "note", text});
+        $("#watchout").innerHTML = `<p class="hint">Added to the library. <a id="openlib">Open it there →</a></p>`;
+        $("#openlib").onclick = async () => { go("library"); await loadLibrary(a.id); };
+      } catch (e) { $("#watchout").innerHTML = `<p class="err">${esc(e.message)}</p>`; wb.disabled = false; }
+    };
+  } catch (e) { $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("#checkbtn").disabled = false;
+};
+
+// Word files: a .docx is a zip; read word/document.xml with the browser's own inflate.
+async function docxText(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("This is not a .docx file.");
+  let p = dv.getUint32(eocd + 16, true);
+  for (let k = 0, n = dv.getUint16(eocd + 10, true); k < n; k++) {
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true),
+      xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    if (new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)) === "word/document.xml") {
+      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = u8.subarray(start, start + size);
+      const xml = method === 0 ? new TextDecoder().decode(data)
+        : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", d = new DOMParser().parseFromString(xml, "application/xml");
+      return [...d.getElementsByTagNameNS(W, "p")].map(par => [...par.getElementsByTagNameNS(W, "*")]
+        .map(n => n.localName === "t" ? n.textContent : n.localName === "tab" ? "\t" : n.localName === "br" ? "\n" : "").join(""))
+        .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    p += 46 + nl + xl + cl;
+  }
+  throw new Error("No document text found in this .docx.");
+}
+async function loadFile(f) {
+  if (!f) return;
+  try {
+    $("#doc").value = /\.docx$/i.test(f.name) ? await docxText(await f.arrayBuffer()) : await f.text();
+    if (!$("#docd").value && f.lastModified) $("#docd").value = new Date(f.lastModified).toISOString().slice(0, 10);
+    toast(`${f.name} loaded`); $("#checkbtn").click();
+  } catch (e) { $("#checkout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$("#file").onchange = e => loadFile(e.target.files[0]);
+["dragenter", "dragover"].forEach(t => $("#drop").addEventListener(t, e => { e.preventDefault(); $("#drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(t => $("#drop").addEventListener(t, e => { e.preventDefault(); $("#drop").classList.remove("over"); }));
+$("#drop").addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
+
+// ---- Article history ------------------------------------------------------------------------------
+$$("[data-art]").forEach(a => a.onclick = () => { $("#anum").value = a.dataset.art; $("#artbtn").click(); });
+$("#anum").onkeydown = e => e.key === "Enter" && $("#artbtn").click();
+$("#artbtn").onclick = async () => {
+  const num = $("#anum").value.trim(); if (!num) return;
+  $("#artbtn").disabled = true; $("#artout").innerHTML = `<p class="spin">Reading the article's facts from the graph…</p>`;
+  try {
+    const d = $("#adate").value.trim();
+    const r = await get(`/api/article/${encodeURIComponent(num)}${d ? "?date=" + encodeURIComponent(d) : ""}`);
+    const vs = r.versions, t0 = Date.parse(vs[0]?.from || "1990-01-01"), t1 = Date.now(), span = t1 - t0;
+    const tl = vs.map(v => { const a = Date.parse(v.from), b = Math.min(Date.parse(v.to), t1);
+      const cur = v.version_id && v.version_id === r.in_force;
+      return `<div title="${esc(v.version_id || "not in force")} ${esc(v.from)} → ${esc(v.to)}" style="flex:${Math.max(b - a, 1) / span};background:${!v.version_id ? "var(--track)" : cur ? "var(--accent)" : "var(--accent-mid)"}"></div>`; }).join("");
+    const rows = vs.slice().reverse().map(v => `<tr class="${v.version_id === r.in_force ? "cur" : ""}"><td class="mono">${v.version_id ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.version_id)}</a>` : "not in force"}</td>
+      <td>${esc(v.from)}</td><td>${v.to.startsWith("2999") ? "today" : esc(v.to)}</td><td>${v.case_law || ""}</td></tr>`).join("");
+    const params = Object.values(r.parameters).map(p => `<div class="fig ok"><b>${esc(p.label)}</b>: <b>${esc(p.in_force)}</b> since ${esc(p.since)}
+        <div class="via">history: ${p.history.map(h => `${esc(h.display)} (${esc(h.from)}${h.to ? " → " + esc(h.to) : " →"})`).join(" · ")}</div>
+        ${p.evidence ? `<blockquote>“${esc(p.evidence.quote)}”</blockquote>` : ""}</div>`).join("") || `<p class="via">No figure extracted for this article on ${esc(r.date)}.</p>`;
+    $("#artout").innerHTML = `<div class="grid"><div class="card"><h2>Article ${esc(r.num)}: ${vs.length} versions; in force on ${esc(r.date)}: <span class="mono">${esc(r.in_force || "none")}</span></h2>
+        <div class="tl">${tl}</div><table><tr><th>Version</th><th>From</th><th>To</th><th>Decisions</th></tr>${rows}</table></div>
+      <div class="card"><h2>Figures in force on ${esc(r.date)}, with every value they held</h2>${params}</div></div>`;
+  } catch (e) { $("#artout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("#artbtn").disabled = false;
+};
+
+// ---- Library --------------------------------------------------------------------------------------
+const VERDICT = {error_at_the_time: ["b-bad", "wrong when written"], stale: ["b-warn", "out of date"],
+  current: ["b-ok", "still correct"], no_figure: ["b-mute", "cited, no figure"]};
+const vbadge = (v, on) => { const [c, t] = VERDICT[v] || ["b-mute", v];
+  const txt = v === "stale" && on !== TODAY ? `out of date on ${fmt(on)}` : v === "stale" ? "out of date today" : v === "current" && on !== TODAY ? `still correct on ${fmt(on)}` : t;
+  return `<span class="badge ${c}">${esc(txt)}</span>`; };
+const RANK = {error_at_the_time: 0, stale: 1, current: 2, no_figure: 3};
+let DOCS = [], CUR = null, REF = TODAY, FILTER = null, QUERY = "";
+const reviewed = JSON.parse(localStorage.getItem("asof-reviewed") || "{}");
+const rkey = (d, c) => `${d.id}|${c.article}|${(c.sentence || c.cited_as || "").slice(0, 80)}`;
+const saveReviewed = () => localStorage.setItem("asof-reviewed", JSON.stringify(reviewed));
+const isNum = s => /\d/.test(s || "") && !/repeal|not stated|abrog/i.test(s || "");
+
+// The value a figure should read. A figure wrong on the date its paragraph applies to is corrected to the law of
+// that date. A figure that has gone out of date since is rewritten only where the paragraph speaks of the present
+// (it is dated by the document date, as a template is): a paragraph tied to its own year stays right for that year,
+// so it gets a reuse note (reuseOf) instead of a correction.
+const presentTense = c => /document date/i.test(c.date_source || "");
+function fixOf(f, c) {
+  if (f.verdict === "error_at_the_time" && isNum(f.value_then) && f.value_then !== f.quoted) return {to: f.value_then, why: `the law on the date the paragraph applies to`};
+  if (f.verdict === "stale" && presentTense(c) && isNum(f.value_now) && f.value_now !== f.quoted) return {to: f.value_now, why: REF === TODAY ? "the law in force today" : `the law in force on ${fmt(REF)}`};
+  return null;
+}
+function reuseOf(f, c) {
+  return f.verdict === "stale" && !presentTense(c) && isNum(f.value_now) && f.value_now !== f.quoted ? f.value_now : null;
+}
+function corrected(c) {
+  let out = c.sentence || "";
+  for (const f of c.figures || []) { const x = fixOf(f, c); if (x) out = out.split(f.quoted).join(x.to); }
+  return out;
+}
+function redline(c) {
+  let html = esc(c.sentence || "");
+  for (const f of c.figures || []) { const x = fixOf(f, c); if (x) html = html.split(esc(f.quoted)).join(`<del>${esc(f.quoted)}</del> <ins>${esc(x.to)}</ins>`); }
+  return html;
+}
+function marked(sentence, figs) {
+  const qs = [...new Set(figs.map(f => esc(f.quoted)))].sort((a, b) => b.length - a.length);
+  if (!qs.length) return esc(sentence);
+  const re = new RegExp("(?<![\\d,.])(?<!\\d[\\u00a0\\u202f ])(" + qs.map(q => q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g");
+  return esc(sentence).replace(re, "<mark>$1</mark>");
+}
+
+function setRef(on) {
+  REF = on || TODAY; $("#refdate").value = REF;
+  $$("[data-ref]").forEach(b => b.classList.toggle("on", (b.dataset.ref === "today" ? TODAY : b.dataset.ref) === REF));
+  $("#reviewon").classList.toggle("future", REF !== TODAY);
+  $("#lawdate").innerHTML = REF === TODAY ? `Law in force on <b>${fmt(TODAY)}</b>` : `Reviewing against the law on <b>${fmt(REF)}</b>`;
+  loadLibrary();
+}
+$("#refdate").onchange = () => setRef($("#refdate").value);
+$$("[data-ref]").forEach(b => b.onclick = () => setRef(b.dataset.ref === "today" ? TODAY : b.dataset.ref));
+$("#search").oninput = () => { QUERY = $("#search").value.trim().toLowerCase(); renderList(); };
+
+async function loadLibrary(select) {
+  $("#doclist").innerHTML = `<p class="spin" style="padding:0 14px">${REF === TODAY ? "Reading the library from the graph…" : `Judging every citation against the law on ${fmt(REF)}…`}</p>`;
+  try {
+    const r = REF === TODAY ? await get("/api/library") : await get("/api/library/review?on=" + REF);
+    DOCS = r.documents.sort((a, b) => (RANK[a.verdict] - RANK[b.verdict]) || (a.date < b.date ? 1 : -1));
+  } catch (e) { $("#doclist").innerHTML = `<p class="err" style="padding:0 14px">${esc(e.message)}</p>`; return; }
+  renderTiles(); renderList(); renderHome(); if (!$("#tab-letters").hidden) renderLetters();
+  const vis = visible();
+  showDoc(select || (vis.some(d => d.id === CUR) ? CUR : (vis[0] || DOCS[0] || {}).id));
+}
+function renderTiles() {
+  const cs = DOCS.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
+  const when = REF === TODAY ? "today" : `on ${fmt(REF)}`;
+  const tile = (cls, v, num, label) => `<button class="tile ${cls} ${FILTER === v ? "on" : ""}" data-f="${v || ""}"><b>${num}</b><span>${label}</span></button>`;
+  $("#tiles").innerHTML = tile("", null, DOCS.length, `documents, ${cs.length} citations of the CGI`) +
+    tile("bad", "error_at_the_time", n("error_at_the_time"), "citations wrong on the date they apply to") +
+    tile("warn", "stale", n("stale"), `right then, out of date ${when}`) +
+    tile("ok", "current", n("current"), `still correct ${when}`);
+  $$(".tile").forEach(t => t.onclick = () => { FILTER = t.dataset.f && FILTER !== t.dataset.f ? t.dataset.f : null; renderTiles(); renderList();
+    const vis = visible(); if (vis.length && !vis.some(d => d.id === CUR)) showDoc(vis[0].id); });
+}
+function visible() {
+  return DOCS.filter(d => (!FILTER || d.citations.some(c => c.verdict === FILTER)) &&
+    (!QUERY || [d.title, d.client, ...d.citations.map(c => "article " + c.article)].join(" ").toLowerCase().includes(QUERY)));
+}
+function renderList() {
+  const ds = visible();
+  $("#doclist").innerHTML = ds.map(d => {
+    const total = d.citations.length, done = d.citations.filter(c => reviewed[rkey(d, c)]).length;
+    return `<div class="doc ${d.id === CUR ? "on" : ""}" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}</div>
+      <div class="s">${esc(d.client)} · ${esc(d.date)} · ${total} citation${total > 1 ? "s" : ""}</div>
+      <div style="margin-top:5px">${vbadge(d.verdict, REF)}${d.citations.some(c => (c.figures || []).some(f => f.upcoming_on)) ? ` <span class="badge b-warn">change voted</span>` : ""}</div>
+      <div class="bar" title="${done} of ${total} reviewed"><i style="width:${total ? 100 * done / total : 0}%"></i></div></div>`; }).join("")
+    || `<p class="empty">No document matches.</p>`;
+  $$(".doc").forEach(e => e.onclick = () => showDoc(e.dataset.id));
+}
+function showDoc(id) {
+  CUR = id; const d = DOCS.find(x => x.id === id);
+  $$(".doc").forEach(e => e.classList.toggle("on", e.dataset.id === id));
+  if (!d) { $("#docview").innerHTML = `<div class="card"><p class="empty">Select a document.</p></div>`; return; }
+  const lawCol = REF === TODAY ? "Law today" : `Law on ${fmt(REF)}`;
+  const cits = d.citations.map((c, i) => {
+    const figs = c.figures || [], key = rkey(d, c), done = !!reviewed[key];
+    const rows = figs.map(f => {
+      const today = f.verdict === "stale"
+        ? `<b style="color:var(--warn)">${esc(f.value_now || "not stated any more")}</b><div class="via">changed ${esc(f.changed_on || "")}${f.changed_to ? " to " + esc(f.changed_to) : ""}${f.changed_in_url ? ` · <a href="${f.changed_in_url}" target="_blank">${esc(f.changed_in)}</a>` : ""}</div>`
+        : f.verdict === "error_at_the_time" ? esc(f.value_now || "")
+        : f.upcoming_on ? `unchanged<div class="via" style="color:var(--warn)">voted: ${esc(f.upcoming_to || "changes")} from ${esc(f.upcoming_on)}${f.upcoming_in ? ` · <a href="https://www.legifrance.gouv.fr/codes/article_lc/${esc(f.upcoming_in)}" target="_blank">${esc(f.upcoming_in)}</a>` : ""}</div>` : "unchanged";
+      const then = f.verdict === "error_at_the_time"
+        ? `<b style="color:var(--bad)">${esc(f.value_then || "not in the text")}</b><div class="via">${esc(f.correction_then || "")}</div>` : esc(f.value_then || f.quoted);
+      return `<tr><td><b>${esc(f.quoted)}</b></td><td>${vbadge(f.verdict, REF)}</td><td>${then}</td><td>${today}</td></tr>`;
+    }).join("");
+    const sentence = c.sentence || c.cited_as || "";
+    const hasFix = figs.some(f => fixOf(f, c));
+    const reuse = figs.map(f => [f, reuseOf(f, c)]).filter(([, v]) => v);
+    return `<div class="cit ${done ? "done" : ""}" data-key="${esc(key)}">
+      <div class="top">${vbadge(c.verdict, REF)} <b>article ${esc(c.article)} CGI</b> <span class="via">read as of ${esc(c.governing_date)} — ${esc(c.date_source)}</span>
+        <label class="r noprint"><input type="checkbox" class="rv" ${done ? "checked" : ""}> reviewed</label></div>
+      <blockquote>${marked(sentence, figs)}</blockquote>
+      ${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}
+      ${reuse.length ? `<div class="via" style="color:var(--warn);margin-top:6px">Still right for the period it applies to (${esc(c.governing_date)}). Reusing it for a later period? ${reuse.map(([f, v]) => `“${esc(f.quoted)}” is now <b>${esc(v)}</b>`).join(", ")}.</div>` : ""}
+      ${hasFix ? `<div class="fix"><div class="lbl">Suggested correction · from ${esc(figs.map(f => fixOf(f, c)).find(Boolean).why)}</div>${redline(c)}
+          <div class="row noprint" style="margin-top:6px"><button class="go ghost sm cp" data-i="${i}">Copy corrected paragraph</button></div></div>` : ""}
+      ${figs.length ? `<table class="figs" style="margin-top:8px"><tr><th>Figure quoted</th><th>Verdict</th><th>Law on ${esc(c.governing_date)}</th><th>${esc(lawCol)}</th></tr>${rows}</table>` : ""}
+      <div class="meta">${c.version_then_url ? `<span>version applied: <a href="${c.version_then_url}" target="_blank">${esc(c.version_then)}</a></span>` : ""}
+        ${c.version_now_url ? `<span>version in force ${REF === TODAY ? "today" : "on " + fmt(REF)}: <a href="${c.version_now_url}" target="_blank">${esc(c.version_now)}</a></span>` : c.repealed_on || figs.some(f => f.article_repealed_now) ? `<span style="color:var(--bad)">no version in force ${REF === TODAY ? "today" : "on " + fmt(REF)}</span>` : ""}
+        <span class="noprint"><a class="impact" data-num="${esc(c.article)}" style="cursor:pointer">other documents citing art. ${esc(c.article)} →</a></span></div>
+      <div class="impactout"></div></div>`;
+  }).join("");
+  const total = d.citations.length, done = d.citations.filter(c => reviewed[rkey(d, c)]).length;
+  const fixes = d.citations.filter(c => (c.figures || []).some(f => fixOf(f, c))).length;
+  $("#docview").innerHTML = `<div class="card">
+    <div class="dochead"><div><h2 style="margin:0">${esc(d.client.startsWith("(") ? "internal template" : d.kind + " · " + d.client)} · dated ${esc(d.date)}</h2><h3>${esc(d.title)}</h3>
+        <div class="progress">${done} of ${total} citation${total > 1 ? "s" : ""} reviewed${fixes ? ` · ${fixes} with a suggested correction` : ""}</div></div>
+      <div class="row noprint">${fixes && d.text ? `<button class="go ghost sm" id="cpdoc">Copy corrected document</button>` : ""}<button class="go sm" onclick="window.print()">Export review (PDF)</button></div></div>
+    <p class="via" style="margin-top:10px;display:none"></p>
+    ${cits || "<p class='empty'>No CGI citation found.</p>"}</div>`;
+  $$("#docview .rv").forEach(cb => cb.onchange = () => {
+    const k = cb.closest(".cit").dataset.key; if (cb.checked) reviewed[k] = new Date().toISOString(); else delete reviewed[k];
+    saveReviewed(); cb.closest(".cit").classList.toggle("done", cb.checked); renderList(); showDoc(CUR);
+  });
+  $$("#docview .cp").forEach(b => b.onclick = () => { const c = d.citations[+b.dataset.i]; navigator.clipboard.writeText(corrected(c)); toast("Corrected paragraph copied"); });
+  const cpdoc = $("#cpdoc");
+  if (cpdoc) cpdoc.onclick = () => {
+    let text = d.text;
+    for (const c of d.citations) if (c.sentence && (c.figures || []).some(f => fixOf(f, c))) text = text.split(c.sentence).join(corrected(c));
+    navigator.clipboard.writeText(text); toast("Corrected document copied");
+  };
+  $$(".impact").forEach(a => a.onclick = async () => {
+    const out = a.closest(".cit").querySelector(".impactout"); out.innerHTML = `<p class="spin">Reading CITES backwards from the article…</p>`;
+    const r = await get("/api/library/impact/" + encodeURIComponent(a.dataset.num));
+    out.innerHTML = `<table style="margin-top:8px"><tr><th>Document</th><th>Read as of</th><th>Verdict</th><th>Versions since</th></tr>` + r.documents.map(x =>
+      `<tr><td><a style="cursor:pointer" data-open="${esc(x.document)}">${esc(x.title)}</a><div class="via">${esc(x.client)}</div></td><td>${esc(x.governing_date)}</td><td>${vbadge(x.verdict, TODAY)}</td><td>${x.versions_since.length}</td></tr>`).join("") + `</table>`;
+    $$("[data-open]", out).forEach(l => l.onclick = () => { showDoc(l.dataset.open); window.scrollTo({top: 0, behavior: "smooth"}); });
+  });
+}
+
+// changes and upcoming
+$("#chgbtn").onclick = () => showChanges($("#since").value.trim(), null, "#chgout");
+async function showChanges(since, until, target) {
+  $(target).innerHTML = `<p class="spin">Comparing each cited article's versions with the date…</p>`;
+  try {
+    const r = await get("/api/library/changes?since=" + encodeURIComponent(since) + (until ? "&until=" + until : ""));
+    $(target).innerHTML = r.changes.length ? r.changes.map(c => `<div class="chg"><b>article ${esc(c.article)} CGI</b>
+      ${c.repealed_on ? `<span class="badge b-bad">repealed on ${esc(c.repealed_on)}</span>` : ""}
+      ${c.new_versions.length ? `<div class="via">${c.new_versions.length} version${c.new_versions.length > 1 ? "s" : ""} from ${c.new_versions.map(v => `<a href="${v.url}" target="_blank">${esc(v.from)}</a>`).join(", ")}</div>` : ""}
+      <div class="via">touches: ${c.documents.map(x => `<a style="cursor:pointer" data-open="${esc(x.document)}">${esc(x.title)}</a>`).join(" · ")}</div></div>`).join("")
+      : `<p class="empty" style="padding:6px 0">No article the library cites changes in that period.</p>`;
+    $$("[data-open]", $(target)).forEach(a => a.onclick = () => { showDoc(a.dataset.open); window.scrollTo({top: 0, behavior: "smooth"}); });
+  } catch (e) { $(target).innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+// export
+$("#csvbtn").onclick = () => {
+  const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const head = ["document", "client", "document date", "article", "paragraph applies to", "figure quoted", "verdict",
+    "law on that date", `law on ${REF}`, "changed on", "suggested correction", "version applied", "reviewed"];
+  const lines = [head.map(q).join(",")];
+  for (const d of DOCS) for (const c of d.citations) {
+    const figs = (c.figures || []).length ? c.figures : [{}];
+    for (const f of figs) lines.push([d.title, d.client, d.date, c.article, c.governing_date, f.quoted, f.verdict || c.verdict,
+      f.value_then, f.value_now, f.changed_on, (fixOf(f, c) || {}).to, c.version_then, reviewed[rkey(d, c)] ? "yes" : ""].map(q).join(","));
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], {type: "text/csv"}));
+  a.download = `citewatch-review-${REF}.csv`; a.click(); toast(`${lines.length - 1} findings exported`);
+};
+
+// add
+$("#ndate").value = TODAY;
+$("#addbtn").onclick = async () => {
+  const body = {title: $("#ntitle").value.trim(), client: $("#nclient").value.trim(), date: $("#ndate").value.trim(), kind: $("#nkind").value, text: $("#ntext").value};
+  if (!body.title || !body.date || !body.text.trim()) { $("#addout").innerHTML = `<p class="err">Title, date and text are required.</p>`; return; }
+  $("#addbtn").disabled = true; $("#addout").innerHTML = `<p class="spin">Checking each citation then and now, and storing it in the graph…</p>`;
+  try { const r = await post("/api/library", body); $("#addout").innerHTML = `<p class="hint">Added with ${r.citations.length} citation(s) in ${r.seconds}s.</p>`;
+    ["#ntitle", "#nclient", "#ntext"].forEach(s => $(s).value = ""); await loadLibrary(r.id); window.scrollTo({top: 0, behavior: "smooth"}); }
+  catch (e) { $("#addout").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("#addbtn").disabled = false;
+};
+
+// ---- Client letters -------------------------------------------------------------------------------
+const sent = JSON.parse(localStorage.getItem("asof-sent") || "{}");
+const frDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}).replace(/^1 /, "1er ") : "";
+const KIND_FR = {note: "note", memo: "note", "modèle": "modèle", template: "modèle", consultation: "consultation", courrier: "courrier", letter: "courrier"};
+function issueLines(d) {
+  const out = [], later = [];
+  for (const c of d.citations) {
+    const url = c.version_then_url || "";
+    if (!(c.figures || []).length && c.verdict === "error_at_the_time")
+      out.push(`- Article ${c.article} du CGI : cet article ${c.repealed_on ? `a été abrogé le ${frDate(c.repealed_on)}` : "n'était pas en vigueur"} et ne pouvait plus fonder ce passage à la date visée (${frDate(c.governing_date)}).`);
+    for (const f of c.figures || []) {
+      if (f.verdict === "error_at_the_time")
+        out.push(`- Article ${c.article} du CGI : le document indique ${f.quoted} ; pour la période visée (${frDate(c.governing_date)}), le texte applicable prévoyait ${f.value_then || "une autre valeur"}.${url ? `\n  Texte applicable : ${url}` : ""}`);
+      else if (f.verdict === "stale")
+        later.push(`- Article ${c.article} du CGI : ${f.quoted} reste exact pour la période visée, mais ${f.changed_on ? `depuis le ${frDate(f.changed_on)} ` : ""}le texte prévoit ${f.value_now || "une autre valeur"}. À ne pas réutiliser pour une période ultérieure.${c.version_now_url ? `\n  Texte en vigueur : ${c.version_now_url}` : ""}`);
+    }
+  }
+  return [...out, ...later];
+}
+function letterFor(d) {
+  const kind = KIND_FR[d.kind] || "document", lines = issueLines(d), internal = /mod[eè]le|interne/i.test(d.client + " " + d.kind);
+  if (internal) return `Objet : mise à jour du ${kind} « ${d.title} »\n\nNote interne — le ${kind} daté du ${frDate(d.date)} doit être mis à jour avant toute nouvelle utilisation :\n\n${lines.join("\n")}\n\nMerci de corriger le modèle et de vérifier les documents envoyés depuis sur cette base.`;
+  return `Objet : mise à jour de notre ${kind} du ${frDate(d.date)} — ${d.title}\n\n${d.client ? `À l'attention de ${d.client}\n\n` : ""}Madame, Monsieur,\n\nEn relisant notre ${kind} du ${frDate(d.date)}, nous avons relevé ${lines.length > 1 ? "des points qui appellent" : "un point qui appelle"} une mise à jour :\n\n${lines.join("\n")}\n\nNous vous adressons une version corrigée et restons à votre disposition pour en parler.\n\nBien cordialement,`;
+}
+function renderLetters() {
+  $("#letref").textContent = REF === TODAY ? "" : ` as of ${fmt(REF)}`;
+  if (!DOCS.length) { $("#letters").innerHTML = `<p class="spin">Reading the library…</p>`; return; }
+  const all = DOCS.filter(d => issueLines(d).length), show = all.filter(d => $("#showsent").checked || !sent[d.id + REF]);
+  const nsent = all.filter(d => sent[d.id + REF]).length;
+  $("#letcount").textContent = `${all.length} document${all.length > 1 ? "s" : ""} to write about · ${nsent} marked sent`;
+  $("#letters").innerHTML = show.map(d => `<div class="card letter ${sent[d.id + REF] ? "sent" : ""}" data-id="${esc(d.id)}">
+      <div class="dochead"><div><h2 style="margin:0">${esc(d.client || "no client")} · ${esc(d.kind)} of ${esc(d.date)}</h2><b>${esc(d.title)}</b></div>${vbadge(d.verdict, REF)}</div>
+      <textarea class="lt" style="margin-top:10px">${esc(letterFor(d))}</textarea>
+      <div class="row" style="margin-top:8px"><button class="go sm lcp">Copy</button><button class="go ghost sm lmail">Open in email</button>
+        <button class="go ghost sm lopen">See the review</button><div class="grow"></div>
+        <label class="via"><input type="checkbox" class="lsent" ${sent[d.id + REF] ? "checked" : ""}> sent</label></div></div>`).join("")
+    || `<p class="empty">Nothing to send: every document is right${REF === TODAY ? " today" : " on " + fmt(REF)}, or every letter is marked sent.</p>`;
+  $$(".letter").forEach(card => {
+    const id = card.dataset.id, ta = $(".lt", card);
+    $(".lcp", card).onclick = () => { navigator.clipboard.writeText(ta.value); toast("Letter copied"); };
+    $(".lmail", card).onclick = () => { const [subj, ...body] = ta.value.split("\n");
+      location.href = `mailto:?subject=${encodeURIComponent(subj.replace(/^Objet : /, ""))}&body=${encodeURIComponent(body.join("\n").trim())}`; };
+    $(".lopen", card).onclick = () => { go("library"); showDoc(id); };
+    $(".lsent", card).onchange = e => { if (e.target.checked) sent[id + REF] = new Date().toISOString(); else delete sent[id + REF];
+      localStorage.setItem("asof-sent", JSON.stringify(sent)); renderLetters(); };
+  });
+}
+$("#showsent").onchange = renderLetters;
+
+// ---- Start page ------------------------------------------------------------------------------------
+let NEXT = null;
+function renderHome() {
+  if (!DOCS.length || REF !== TODAY) return;
+  const cs = DOCS.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
+  $("#homestats").innerHTML = `<b>${n("error_at_the_time")}</b> of ${cs.length} citations in the demo library were wrong when written, <b>${n("stale")}</b> are out of date today`
+    + (NEXT ? `, and a change voted for <b>${fmt(NEXT.from)}</b> (article ${esc(NEXT.article)}) will touch ${NEXT.docs} more.` : ".");
+}
+const ready = () => new Promise(r => { const t = () => DOCS.length && !$("#doclist .spin") ? r() : setTimeout(t, 200); t(); });
+const TASKS = {
+  memo: () => { go("check"); $("#doc").value = "Note — déduction forfaitaire pour frais professionnels, revenus de 2017\n\nPour l'imposition des revenus de 2017, la déduction forfaitaire de 10 % pour frais professionnels est limitée à 12 183 € par salarié (article 83 du CGI).\n\nEn 2023, l'article 1729 du CGI prévoit une majoration de 40 % en cas de manquement délibéré."; $("#docd").value = "2018-03-20"; $("#checkbtn").click(); },
+  docx: () => { go("check"); $("#drop").classList.add("over"); setTimeout(() => $("#drop").classList.remove("over"), 1500); },
+  repealed: async () => { go("library"); if (REF !== TODAY) setRef(TODAY); await ready(); const d = DOCS.find(x => /TVA/.test(x.title)); if (d) showDoc(d.id); },
+  future: () => { go("library"); FILTER = "stale"; setRef("2028-01-01"); },
+  letters: async () => { go("letters"); await ready(); renderLetters(); },
+  ask: () => { go("ask"); $("#q").value = "Quel est le plafond de l'avantage en impôt procuré par le quotient familial pour chaque demi-part ?"; $("#qd").value = "2012-12-31"; ask(); },
+  history: () => { go("article"); $("#anum").value = "1647 B sexies"; $("#artbtn").click(); },
+  export: async () => { await ready(); $("#csvbtn").click(); },
+};
+$$("[data-task]").forEach(b => b.onclick = () => TASKS[b.dataset.task]());
+
+function paintTheme() { $("#themebtn").textContent = document.documentElement.dataset.theme === "dark" ? "☀ Light" : "☾ Dark"; }
+$("#themebtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t; localStorage.setItem("cw-theme", t); paintTheme(); };
+paintTheme();
+
+setRef(TODAY);
+showChanges(TODAY, "2099-12-31", "#futout");
+get(`/api/library/changes?since=${TODAY}&until=2099-12-31`).then(r => {
+  const all = r.changes.flatMap(c => c.new_versions.map(v => ({article: c.article, from: v.from, docs: c.documents.length}))).sort((a, b) => a.from < b.from ? -1 : 1);
+  NEXT = all[0] || null; renderHome();
+}).catch(() => {});
+go(location.hash.slice(1) || "home");
+
+</script>
+</body>
+</html>
