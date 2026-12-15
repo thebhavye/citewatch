@@ -288,6 +288,18 @@
   .pg .m.later ins, .pg .m.later[data-done="no"] ins { display: none; } .pg .m.later del { text-decoration: none; background: none; color: inherit; padding: 0; } .pg .m.later[data-done="yes"] { border-color: transparent; } .pg .m.later[data-done="yes"] ins { display: inline; } .pg .m.later[data-done="yes"] del { display: none; }
   @media (max-width: 700px) { .one { grid-template-columns: 1fr; } }
   .who { justify-content: flex-start; margin: 0 0 24px; } .demo-note { background: var(--soft); border-radius: 10px; padding: 14px 18px; margin: 0 0 28px; color: var(--ink2); }
+  .gl { fill: none; stroke-width: 2.5; stroke: var(--ok); } .gl.bad, .gl.fix { stroke: var(--bad); } .gl.warn, .gl.ask, .gl.later { stroke: var(--warn); } .gl.off { opacity: .22; }
+  #graph { overflow-x: auto; } #graph svg { width: 100%; min-width: 860px; height: auto; display: block; }
+  .gn { cursor: pointer; outline: none; } .gn circle { fill: var(--bg); stroke: var(--accent); stroke-width: 2.5; } .gn text { font: 400 16px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
+  .gn.art text { font-weight: 600; } .gn.none circle { stroke: var(--bad); } .gn.off { opacity: .45; } .gn:not(.off) circle { fill: var(--accent); } .gn.none:not(.off) circle { fill: var(--bad); }
+  .gh { font: 600 16px var(--sans); fill: var(--ink); } .gh.ge { font-weight: 400; font-style: italic; fill: var(--muted); }
+  .gcap { text-align: center; font-size: 18px; min-height: 3.4em; margin: 22px 0 10px; } .gcap .bad { color: var(--bad); } .gcap .warn { color: var(--warn); }
+  .gkey { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; margin: 0; padding: 0; color: var(--muted); font-size: 16px; } .gkey li::before { content: ""; display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 8px; background: var(--ok); } .gkey .bad::before { background: var(--bad); } .gkey .warn::before { background: var(--warn); }
+  .gp { position: absolute; top: 0; left: 0; right: 0; padding: 0 2px 4px; } .gp h2 { font: 600 18px/1.3 var(--sans); margin: 0 0 8px; } .gp p { margin: 8px 0 0; font-size: 16px; color: var(--muted); } .gp svg { display: block; width: 100%; height: auto; }
+  .gp .gd { fill: var(--accent); } .gx circle { fill: var(--ok); } .gx.fix circle { fill: var(--bad); } .gx.ask circle, .gx.later circle { fill: var(--warn); } .gx text { font: 600 16px var(--sans); fill: var(--ink); } .gx text.s { font-weight: 400; font-size: 14.5px; fill: var(--muted); }
+  .gx[role] { cursor: pointer; outline: none; } .gx[role]:hover text:not(.s), .gx[role]:focus-visible text:not(.s) { fill: var(--accent); text-decoration: underline; }
+  .rv-main > .pg { position: sticky; }
+  @media (max-width: 1080px) { .gp { position: static; margin-bottom: 20px; } .rv-main > .pg { position: static; } }
   .hero-drop { width: min(720px, 100%); background: var(--panel); } .hero-drop:hover { border-color: var(--accent); }
   .hero-line2 { font: 400 clamp(38px, 4.6vw, 68px)/1.12 var(--serif); letter-spacing: -.015em; margin: 0 0 24px; }
   .steps4 { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 72px; } .steps4 > li { counter-increment: s; }
@@ -436,6 +448,14 @@
         <li><b>It reads the law on that day</b><ol class="trail big"><li><b>€1,592</b><span>2022</span></li><li class="was"><b>€1,678</b><span>2023</span></li><li><b>€1,759</b><span>2024</span></li><li class="on"><b>€1,791</b><span>2025</span></li></ol><span>Every value the cap has held, from every version of article 197.</span></li>
         <li><b>Word shows the correction</b><p class="pg-line">capped at <del>€1,678</del> <ins>€1,791</ins> per half-share</p><span>A tracked change, with the law’s sentence and the official link in the margin. You accept or reject it.</span></li>
       </ol>
+    </div>
+
+    <div class="band">
+      <h2 class="band-h">The graph behind it</h2>
+      <p class="band-sub">The example firm’s ten documents, the articles of law they cite, and the version of each article that applied. Choose any point to follow its links.</p>
+      <div id="graph"></div>
+      <p class="gcap" id="gcap" aria-live="polite"></p>
+      <ul class="gkey"><li class="bad">wrong when written</li><li class="warn">out of date since</li><li class="ok">right</li></ul>
     </div>
 
     <div class="band tm">
@@ -733,6 +753,22 @@ function graphOf(c, say) {
     ${f.version ? `${edge(`in force on ${on}`)}${node(`The version of ${fmt(f.version.from)}`, f.version.to.startsWith("2999") ? "still in force" : `replaced on ${fmt(f.version.to)}`)}${edge(x && x.parameter ? "sets a figure, whose value that day is" : "states")}` : edge(`on ${on}`)}${end}</ol>
     ${cid ? `<code>graph.neighbors("article:${cid.toLowerCase()}", types=["IN_FORCE"], as_of="${f.governing_date}")</code>` : ""}</details>`;
 }
+// The whole memo as the graph sees it: the document, each article it cites, and the one version that applied.
+function memoGraph(r, cards) {
+  const rows = [], seen = new Map(), rank = {fix: 3, ask: 2, later: 1};
+  for (const f of r.findings) { if (!(f.chain || []).length) continue;
+    const mine = cards.filter(c => c.f === f).sort((a, b) => rank[b.kind] - rank[a.kind])[0], k = mine ? mine.kind : "ok", was = seen.get(f.article);
+    if (was) { if ((rank[k] || 0) > (rank[was.k] || 0)) Object.assign(was, {k, id: mine && mine.id}); continue; }
+    const row = {f, k, id: mine && mine.id, n: f.chain.filter(v => v.version_id).length}; seen.set(f.article, row); rows.push(row); }
+  if (!rows.length) return "";
+  const H = rows.length * 58 + 8, mid = H / 2, total = rows.reduce((a, x) => a + x.n, 0);
+  return `<section class="gp"><h2>How the graph checked it</h2><svg viewBox="0 0 376 ${H}" role="group" aria-label="The document and the articles it cites">
+    ${rows.map((x, i) => { const y = 33 + i * 58; return `<path class="gl ${x.k}" d="M16 ${mid}C62 ${mid} 62 ${y} 112 ${y}"/>`; }).join("")}
+    <circle class="gd" cx="16" cy="${mid}" r="10"/>
+    ${rows.map((x, i) => { const y = 33 + i * 58; return `<g class="gx ${x.k}" ${x.id ? `tabindex="0" role="button" data-go-card="${esc(x.id)}"` : ""}><circle cx="112" cy="${y}" r="8"/><text x="132" y="${y - 2}">Article ${esc(x.f.article)}</text>
+      <text class="s" x="132" y="${y + 17}">${x.f.version ? `1 of ${x.n} versions, on ${fmt(x.f.governing_date)}` : `no version on ${fmt(x.f.governing_date)}`}</text></g>`; }).join("")}</svg>
+    <p>The graph holds ${total} dated versions of ${rows.length === 1 ? "this article" : `these ${rows.length} articles`}. It picked the ${rows.length === 1 ? "one" : `${rows.length}`} that applied.</p></section>`;
+}
 const DECIDE = {fix: ["Accept", "Reject"], ask: ["Add a comment", "Skip"], later: ["Update it", "Leave it"]};
 
 $("#checkbtn").onclick = () => { const text = $("#doc").value.trim(); if (!text) return $("#doc").focus(); SOURCE = null; review(text, $("#docd").value.trim() || null, null); };
@@ -752,7 +788,7 @@ async function review(text, date, file) {
       <p class="rv-counts">${[s(n("fix"), "correction", "bad"), s(n("ask"), "to check", "warn"), s(n("later"), "changed since", "warn"), right ? `<b class="good">${right}</b> verified` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("")}</p></div>
       <div class="row"><button class="go ghost" id="again">Review another</button><button class="go" id="rvword">Download in Word</button></div></div>
     <div class="rv-main"><div class="pg">${pageOf(text, r, cards)}</div>
-      <div class="rv-cards">${cards.map(c => `<article class="cd ${c.kind}" data-c="${esc(c.id)}"><div class="cd-l">${c.label}</div><h3>${c.head}</h3>
+      <div class="rv-cards">${memoGraph(r, cards)}${cards.map(c => `<article class="cd ${c.kind}" data-c="${esc(c.id)}"><div class="cd-l">${c.label}</div><h3>${c.head}</h3>
         <p class="plain-w" hidden></p><p>${nb(`${c.why} ${c.text}`)}</p>${trailOf(c, say)}
         ${c.fr ? `<details class="law"><summary>Read the law</summary><blockquote lang="fr">${inQuote(c.fr, c.marks || [])}</blockquote><blockquote class="tr" data-fr="${esc(c.fr)}" hidden></blockquote></details>` : ""}${graphOf(c, say)}
         <div class="cd-f">${c.silent ? "" : `<button data-v="yes">${DECIDE[c.kind][0]}</button><button data-v="no">${DECIDE[c.kind][1]}</button>`}${c.f.url ? `<a href="${esc(c.f.url)}" target="_blank" rel="noopener">Legifrance</a>` : ""}</div></article>`).join("")
@@ -760,11 +796,12 @@ async function review(text, date, file) {
     <div class="rv-end" id="rvend" hidden></div></div>`;
   $("#again").onclick = backToDrop;
   const main = $(".rv-main"), cardOf = id => $$(".cd", main).find(c => c.dataset.c === id), marksOf = id => $$(".pg .m", main).filter(m => m.dataset.c === id);
-  const place = () => { const wide = getComputedStyle($(".rv-cards")).position === "relative" && innerWidth > 1080, top = main.getBoundingClientRect().top; let y = 0;
+  const place = () => { const wide = getComputedStyle($(".rv-cards")).position === "relative" && innerWidth > 1080, top = main.getBoundingClientRect().top, gp = $(".gp", main), pg = $(".pg", main); let y = wide && gp ? gp.offsetHeight + 16 : 0;
+    const base = pg.offsetTop; pg.style.top = wide ? Math.min(100, innerHeight - pg.offsetHeight - 24) + "px" : "";
     $$(".cd", main).forEach(c => { const m = marksOf(c.dataset.c)[0]; if (!wide) { c.style.top = ""; return; }
-      y = Math.max(y, m ? m.getBoundingClientRect().top - top - 10 : y); c.style.top = y + "px"; y += c.offsetHeight + 16; });
+      c.style.top = y + "px"; y += c.offsetHeight + 16; });
     $(".rv-cards").style.minHeight = wide ? y + "px" : ""; };
-  const firstWalk = $(".gr", main); if (firstWalk) firstWalk.open = true;
+  $$("[data-go-card]", main).forEach(g => g.onclick = () => { focus(g.dataset.goCard, true); const c = cardOf(g.dataset.goCard), w = c && $(".gr", c); if (w) w.open = true; });
   place(); addEventListener("resize", place); document.fonts && document.fonts.ready.then(place);
   $$(".law", main).forEach(d => d.ontoggle = place);
   const focus = (id, go) => { $$(".on-it", main).forEach(e => e.classList.remove("on-it")); const c = cardOf(id); [c, ...marksOf(id)].filter(Boolean).forEach(e => e.classList.add("on-it")); if (go && c) c.scrollIntoView({block: "nearest", behavior: "smooth"}); };
@@ -991,7 +1028,7 @@ function renderList() {
   $("#whomine").classList.toggle("on", mine); $("#whodemo").classList.toggle("on", !mine); $("#demonote").hidden = mine; $("#search").hidden = !LIST.length; $("#futout").hidden = mine;
   const ds = LIST.filter(d => !QUERY || [d.title, d.client, ...d.citations.map(c => "article " + c.article)].join(" ").toLowerCase().includes(QUERY));
   const off = LIST.filter(d => d.verdict === "error_at_the_time" || d.verdict === "stale").length;
-  $("#libhead").textContent = !LIST.length ? "Nothing here yet" : off ? `${off} of ${LIST.length} documents need a look` : `All ${LIST.length} documents are right`;
+  $("#libhead").textContent = !LIST.length ? "Nothing here yet" : off ? LIST.length === 1 ? "This document needs a look" : `${off} of ${LIST.length} documents need a look` : `All ${LIST.length} documents are right`;
   $("#doclist").innerHTML = GROUPS.map(([v, name]) => {
     const g = ds.filter(d => v ? d.verdict === v : d.verdict !== "error_at_the_time" && d.verdict !== "stale");
     return !g.length ? "" : `<h2 class="l-h">${name()} <span>${g.length}</span></h2>` + g.map(d => {
@@ -1122,11 +1159,35 @@ let NEXT = null;
 function renderHome() {
   if (!DOCS.length || REF !== TODAY) return;
   const demo = DOCS.filter(d => !d.own), cs = demo.flatMap(d => d.citations), n = v => cs.filter(c => c.verdict === v).length;
-  timeMachine(demo);
+  timeMachine(demo); drawGraph(demo);
   $("#homestats").innerHTML = `<b>${n("error_at_the_time")}</b> of ${cs.length} citations in the demo library were wrong when written, <b>${n("stale")}</b> are out of date today`
     + (NEXT ? `, and a change voted for <b>${fmt(NEXT.from)}</b> (article ${esc(NEXT.article)}) will touch ${NEXT.docs} more.` : ".");
 }
 const ready = () => new Promise(r => { const t = () => DOCS.length && !$("#doclist .spin") ? r() : setTimeout(t, 200); t(); });
+// The example firm as it is stored: Document -CITES-> Article -IN_FORCE-> Version, drawn from the same data as the list.
+function drawGraph(docs) {
+  const list = [...docs].sort((a, b) => a.date < b.date ? -1 : 1), arts = [...new Set(list.flatMap(d => d.citations.map(c => c.article)))], K = {error_at_the_time: "bad", stale: "warn"};
+  const links = [], vers = new Map();
+  list.forEach((d, i) => { const by = new Map();
+    d.citations.forEach(c => { const k = K[c.verdict] || "ok", was = by.get(c.article); if (!was || k === "bad" || (k === "warn" && was.k === "ok")) by.set(c.article, {c, k}); });
+    by.forEach(({c, k}, art) => { const id = `${art}|${c.version_then || "none"}`; if (!vers.has(id)) vers.set(id, {id, art, on: c.governing_date, none: !c.version_then}); links.push({d: i, art, v: id, k, c}); }); });
+  const V = [...vers.values()].sort((a, b) => arts.indexOf(a.art) - arts.indexOf(b.art) || (a.on < b.on ? -1 : 1)), W = 1120, H = Math.max(list.length, V.length) * 50 + 46, X = [360, 600, 820];
+  const at = (i, n) => 46 + (H - 46) * (i + .5) / n, yd = i => at(i, list.length), yv = id => at(V.findIndex(v => v.id === id), V.length);
+  const ya = art => { const ys = V.filter(v => v.art === art).map(v => yv(v.id)); return ys.reduce((a, b) => a + b, 0) / ys.length; };
+  const curve = (x1, y1, x2, y2) => `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
+  const node = (x, y, id, label, side, extra) => `<g class="gn ${extra}" tabindex="0" role="button" data-n="${esc(id)}" aria-label="${esc(label)}"><circle cx="${x}" cy="${y}" r="8"/><text x="${x + (side < 0 ? -18 : side ? 18 : 0)}" y="${side ? y + 5 : y - 15}" text-anchor="${side < 0 ? "end" : side ? "start" : "middle"}">${esc(label)}</text></g>`;
+  const heads = [["Documents", X[0] - 18, "end"], ["cite", (X[0] + X[1]) / 2, "middle"], ["Articles", X[1], "middle"], ["in force that day", (X[1] + X[2]) / 2, "middle"], ["Versions", X[2] + 18, "start"]];
+  $("#graph").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Documents, the articles they cite, and the versions that applied">
+    ${heads.map(([s, x, a], i) => `<text class="gh ${i % 2 ? "ge" : ""}" x="${x}" y="18" text-anchor="${a}">${s}</text>`).join("")}
+    ${links.map((l, i) => `<path class="gl ${l.k}" data-l="${i}" d="${curve(X[0], yd(l.d), X[1], ya(l.art))}"/><path class="gl ${l.k}" data-l="${i}" d="${curve(X[1], ya(l.art), X[2], yv(l.v))}"/>`).join("")}
+    ${list.map((d, i) => node(X[0], yd(i), "d" + i, d.title, -1, "")).join("")}${arts.map(a => node(X[1], ya(a), "a" + a, a, 0, "art")).join("")}
+    ${V.map(v => node(X[2], yv(v.id), "v" + v.id, v.none ? `Already repealed on ${fmt(v.on)}` : `The law on ${fmt(v.on)}`, 1, v.none ? "none" : "")).join("")}</svg>`;
+  const pick = id => { const on = links.map((l, i) => i).filter(i => { const l = links[i]; return id === "d" + l.d || id === "a" + l.art || id === "v" + l.v; }), near = new Set(on.flatMap(i => ["d" + links[i].d, "a" + links[i].art, "v" + links[i].v]));
+    $$("#graph .gl").forEach(p => p.classList.toggle("off", !on.includes(+p.dataset.l))); $$("#graph .gn").forEach(n => n.classList.toggle("off", !near.has(n.dataset.n)));
+    $("#gcap").innerHTML = on.map(i => { const l = links[i], x = issues(l.c)[0]; return `<b>${esc(list[l.d].title)}</b> cites article ${esc(l.art)}${x ? `: <span class="${x.k === "next" ? "" : x.k}">${x.line}</span>` : ", and is right"}.`; }).join("<br>"); };
+  $$("#graph .gn").forEach(n => { n.onclick = n.onfocus = n.onmouseenter = () => pick(n.dataset.n); });
+  pick("d" + Math.max(list.findIndex(d => /donations and the family/.test(d.title)), 0));
+}
 // The library through time: each figure carries the day it changed (changed_on) or will change (upcoming_on).
 function tmState(d, on) {
   if (d.date > on) return { s: "none", t: `Written ${fmt(d.date)}` };
